@@ -48,5 +48,5 @@ export const SOURCES = {
   workspaces: S("Claude docs: Workspaces", P + "manage-claude/workspaces", "read"),
   adminkeys: S("Claude docs: Admin API keys", P + "manage-claude/admin-api-keys", "read"),
   // Learning-science sources (full references in the method page)
-  dunlosky: S("Dunlosky et al. (2013), Psychological Science in the Public Interest 14(1)", "https://doi.org/10.1177/1529100612453266", "unread"),
+  dunlosky: S("Dunlosky et al. (2013), Psychological Science in the Public Interest 14(1) (abstract and metadata only)", "https://doi.org/10.1177/1529100612453266", "summary"),
 };
