@@ -2,6 +2,9 @@
 
 A static, evidence-based self-study course: 28 teaching units (253 items, aligned to the official CCDV-F exam guide v1.1) plus an applied-cases unit, a daily Leitner review, tests with per-item reports, and a progress map. Design follows `Designing evidence-based courses: a guide for LLM sessions.md`.
 
+## Status and plans
+Current version: see `CHANGELOG.md`. Open work, ordered by importance, is in [`TODO.md`](TODO.md); the Blueprint page of the site shows which exam-guide skills still have thin or no practice.
+
 ## Run locally
 Needs any static server (ES modules do not load from `file://`):
 
@@ -29,3 +32,12 @@ Both files also run in a browser console (`await import('/tools/check.mjs')` fro
 ## Hands-on lab
 
 `#/lab` is an 8-step build-and-break exercise (a small refund agent in Python). Its code was checked offline against `anthropic` 2.23.0 with a mocked server, and the MCP server against `mcp` 1.30 and 2.4 (see the header of `public/js/data/lab.js`). All eight steps were also run live on 2026-12-20 (steps 1 to 7 against `claude-haiku-5-5`, step 8 through Claude Code) and worked as written. Model behaviour can differ on other models or later dates.
+
+## Versioning
+The course follows [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), `MAJOR.MINOR.PATCH`. For a course, the public contract is the learner's saved progress (storage key `ccdvf.v1`, item ids, the export format) and the shape of the site.
+
+- **MAJOR**: a change that can invalidate saved progress or break the structure: renumbering units, renaming or bulk-removing item ids, changing the progress format.
+- **MINOR**: backward-compatible additions: new units, items, tests, pages or features.
+- **PATCH**: fixes: wording, corrected facts, new scenario questions on existing items, source status updates, tooling.
+
+To release: edit `public/js/version.js` and `package.json` to the same number, move the `[Unreleased]` notes in `CHANGELOG.md` under a new `## [x.y.z] - date` heading, run the checks (`tools/check.mjs` fails if the three disagree), commit, then tag with `git tag -a vX.Y.Z -m "..."` and `git push origin vX.Y.Z`. The site footer shows the running version.

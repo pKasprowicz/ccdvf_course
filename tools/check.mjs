@@ -13,6 +13,7 @@ const nums = new Set(UNITS.map((u) => u.n));
 import { LAB } from "../public/js/data/lab.js";
 import { SKILLS } from "../public/js/data/skills.js";
 import { coverage } from "../public/js/coverage.js";
+import { VERSION } from "../public/js/version.js";
 {
   const ids = new Set();
   for (const s of LAB.steps) {
@@ -69,6 +70,18 @@ for (const u of UNITS) {
     if (p.gap && p.items.length) err(`skills: "${s.skill} / ${p.label}" is marked a gap but lists items`);
   }
   console.log("skill coverage by part:", JSON.stringify(count));
+}
+// version: SemVer, and the same number in package.json and the newest CHANGELOG.md entry (Node only: needs the files)
+{
+  const semver = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?$/;
+  if (!semver.test(VERSION)) err(`version "${VERSION}" is not Semantic Versioning (MAJOR.MINOR.PATCH)`);
+  if (isNode) {
+    const pkg = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    if (pkg.version !== VERSION) err(`package.json version ${pkg.version} differs from public/js/version.js ${VERSION}`);
+    const log = fs.readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
+    const top = /^## \[(?!Unreleased)([^\]]+)\]/m.exec(log);
+    if (!top || top[1] !== VERSION) err(`CHANGELOG.md newest entry is ${top ? top[1] : "missing"}, expected ${VERSION}`);
+  }
 }
 // sources
 for (const [k, s] of Object.entries(SOURCES)) {

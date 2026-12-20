@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to this course. Versions follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), applied to a course as described in the README under "Versioning". The newest entry must match `package.json` and `public/js/version.js`; `tools/check.mjs` enforces it.
+
+## [Unreleased]
+
+See `TODO.md` for planned work.
+
+## [1.0.0] - 2026-12-20
+
+First versioned release. Everything before it was built and pushed on the same day (see `git log`), so there are no earlier versions.
+
+### Content
+- 28 teaching units and one applied-cases unit (253 items, 122 scenario questions), aligned to the official CCDV-F Exam Guide v1.1 (effective 2026-12-07).
+- Units 1 to 12: API behaviour, errors, models, prompting, tools, caching, agent patterns, MCP, Claude Code, safety.
+- Units 13 to 19: exam-guide alignment (streaming events, context management, evaluation, Agent SDK, tool design, credentials, Claude Code configuration).
+- Units 20 to 29: blueprint gaps (grounding, cloud platforms, Claude Code sessions, metrics and cost arithmetic, Agent SDK, defending agents, agent design, testing and debugging, long-work prompting).
+- Hands-on lab (`#/lab`): eight steps, run live on 2026-12-20.
+- Skill-by-skill coverage map of the exam guide's 24 skills (93 parts) on the Blueprint page.
+- 61 sources with an honest status (34 read, 27 read through a summary).
+
+### Features
+- Leitner review (intervals 1, 2, 4, 8, 16, 32 days), guess-first quizzes, confusable drills, checkpoints, tests A to F and a final test with per-item reports.
+- Progress export and import that keeps lab ticks.
+
+### Tooling
+- `tools/check.mjs` (content check) and `tools/test-schedule.mjs` (14 schedule tests), run by GitHub Actions in three time zones before every deploy to GitHub Pages.
+
+### Notes
+- Item count history: 180 items, grown to 277 by units 20 to 29, then trimmed to 253 by merging overlapping items. The trim means a learner's saved progress on a removed item no longer counts.

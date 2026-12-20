@@ -6,6 +6,7 @@ import { LAB } from "./data/lab.js";
 import { SKILLS } from "./data/skills.js";
 import { coverage } from "./coverage.js";
 import * as S from "./schedule.js";
+import { VERSION } from "./version.js";
 
 /* ---------- helpers ---------- */
 const now = () => window.__now ?? Date.now(); // tests can simulate the clock
@@ -437,4 +438,5 @@ function sourcesPage() {
   <table class="t wide"><tr><th>Source</th><th>Status</th><th>Date</th><th>Units</th></tr>${Object.entries(SOURCES).filter(([k]) => used[k]).map(([k, s]) => `<tr><td><a href="${s.url}" target="_blank" rel="noopener">${esc(s.title)}</a></td><td><span class="pill ${s.status}">${s.status}</span></td><td>${s.date}</td><td>${used[k].join(", ")}</td></tr>`).join("")}</table>`;
 }
 
+document.querySelector("footer")?.insertAdjacentHTML("beforeend", ` <span class="ver">Course version ${VERSION}, <a href="https://github.com/pKasprowicz/ccdvf_course/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>.</span>`);
 route();
