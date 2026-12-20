@@ -24,7 +24,7 @@ export function qid(q) {
 
 /** Every multiple-choice question in the units, tagged with one exam domain. Domain = vote of the skills that
  *  contain the items the question uses (ties go to the unit's own domain); fall back to the unit's domain. */
-export function buildPool(UNITS, SKILLS) {
+export function buildPool(UNITS, SKILLS, MOCK = []) {
   const itemDomains = {};
   for (const s of SKILLS) for (const p of s.parts) for (const id of p.items) (itemDomains[id] ||= []).push(s.d);
   const pool = [];
@@ -38,19 +38,20 @@ export function buildPool(UNITS, SKILLS) {
       pool.push({ id: qid(c.q), unit: u.n, domain: best || own, c });
     });
   }
+  for (const c of MOCK) pool.push({ id: qid(c.q), unit: c.u, domain: c.d, c, mockOnly: true });
   return pool;
 }
 
 const shuffle = (a, rng) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-/** Draw a mock: per domain, unseen questions first. Returns questions in shuffled order with shuffled options. */
+/** Draw a mock: per domain, mock-only questions come first (unseen before seen), then course questions the same way, so the course questions are only a fallback while a domain has fewer mock-only ones than its quota. Returns questions in shuffled order with shuffled options. */
 export function draw(pool, quota, seen = new Set(), rng = Math.random) {
   const picked = [];
   for (const [d, k] of Object.entries(quota)) {
     const mine = pool.filter((p) => p.domain === +d);
     if (mine.length < k) throw new Error(`domain ${d}: pool has ${mine.length}, needs ${k}`);
-    const fresh = shuffle(mine.filter((p) => !seen.has(p.id)), rng), old = shuffle(mine.filter((p) => seen.has(p.id)), rng);
-    picked.push(...fresh.concat(old).slice(0, k));
+    const grp = (mo, sn) => shuffle(mine.filter((p) => !!p.mockOnly === mo && seen.has(p.id) === sn), rng);
+    picked.push(...[...grp(true, false), ...grp(true, true), ...grp(false, false), ...grp(false, true)].slice(0, k));
   }
   return shuffle(picked, rng).map((p) => ({ id: p.id, unit: p.unit, domain: p.domain, order: shuffle(p.c.o.map((_, i) => i), rng) }));
 }

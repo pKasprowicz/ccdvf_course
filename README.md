@@ -38,6 +38,8 @@ Items are asked in four forms, chosen by strength (Leitner box) in `public/js/fo
 ## Mock exam
 `#/mock` is a 70-question, 120-minute practice run with the number of questions per domain set by the exam weights (12/14/6/7/8/10/6/7 for domains 1 to 8). It draws from the course's multiple-choice questions, prefers ones not seen in an earlier mock, allows flagging and going back, resumes after a reload (the deadline is stored, not a countdown), and ends in a per-domain score and a list of missed questions. Its state lives under its own storage key, `ccdvf.mock.v1`, and is not part of progress export. It reports percent correct only: the guide does not publish how raw answers map to the 720-of-1000 pass mark.
 
+The mock draws first from `public/js/data/mock_pool.js`: questions written only for the mock, never shown in practice, review or tests, each tagged with its exam domain and a unit to revisit after a miss, most with a trace, config, log or usage table in the `art` field. Where a domain has fewer mock-only questions than its quota, unit questions fill in. `tools/check.mjs` prints the progress against the target of twice the quota per domain.
+
 ## Hands-on lab
 
 `#/lab` is an 8-step build-and-break exercise (a small refund agent in Python). Its code was checked offline against `anthropic` 2.23.0 with a mocked server, and the MCP server against `mcp` 1.30 and 2.4 (see the header of `public/js/data/lab.js`). All eight steps were also run live on 2026-12-20 (steps 1 to 7 against `claude-haiku-5-5`, step 8 through Claude Code) and worked as written. Model behaviour can differ on other models or later dates.

@@ -2,6 +2,7 @@
 import { EXAM, quotas, qid, buildPool, draw, grade, msLeft, deadline } from "../public/js/mock_logic.js";
 import { UNITS } from "../public/js/data/units.js";
 import { SKILLS } from "../public/js/data/skills.js";
+import { MOCK } from "../public/js/data/mock_pool.js";
 import { BLUEPRINT } from "../public/js/data/blueprint.js";
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -15,7 +16,7 @@ const t = (name, fn) => { try { fn(); n++; } catch (e) { console.error("FAIL " +
 
 // seeded generator so draws are repeatable
 const seeded = (seed) => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-const pool = buildPool(UNITS, SKILLS);
+const pool = buildPool(UNITS, SKILLS, MOCK);
 const byId = Object.fromEntries(pool.map((p) => [p.id, p.c]));
 
 t("exam shape matches the guide: 70 questions, 120 minutes", () => {
@@ -37,6 +38,23 @@ t("each domain has at least 1.5x its quota in the pool", () => {
   const q = quotas(BLUEPRINT);
   for (const [d, k] of Object.entries(q)) assert.ok(pool.filter((p) => p.domain === +d).length >= 1.5 * k, `domain ${d} pool too small for variety`);
 });
+t("mock-only questions are valid: domain, answer index, unique text, not in the units", () => {
+  const unitQs = new Set(UNITS.flatMap((u) => [...u.guess, ...u.cases]).map((c) => c.q));
+  for (const c of MOCK) {
+    assert.ok(c.d >= 1 && c.d <= 8, "domain " + c.q.slice(0, 30));
+    assert.ok(c.a >= 0 && c.a < c.o.length && c.o.length === 4, "answer index " + c.q.slice(0, 30));
+    assert.ok(!unitQs.has(c.q), "duplicates a unit question: " + c.q.slice(0, 30));
+    assert.ok(c.why && c.u >= 1 && c.u <= 29, "why/unit " + c.q.slice(0, 30));
+  }
+});
+t("a draw uses mock-only questions before any course question", () => {
+  const q = quotas(BLUEPRINT), m = draw(pool, q, new Set(), seeded(9));
+  for (const [d, k] of Object.entries(q)) {
+    const have = pool.filter((p) => p.domain === +d && p.mockOnly).length;
+    const got = m.filter((x) => x.domain === +d && pool.find((p) => p.id === x.id).mockOnly).length;
+    assert.equal(got, Math.min(k, have), "domain " + d);
+  }
+});
 t("a draw has 70 distinct questions in the exact domain split", () => {
   const m = draw(pool, quotas(BLUEPRINT), new Set(), seeded(1));
   assert.equal(m.length, 70); assert.equal(new Set(m.map((x) => x.id)).size, 70);
@@ -53,9 +71,14 @@ t("a draw prefers questions not seen before", () => {
   const second = draw(pool, quotas(BLUEPRINT), seen, seeded(4));
   const reused = second.filter((x) => seen.has(x.id)).length;
   const q = quotas(BLUEPRINT);
-  // a domain only repeats when its unseen questions run out
+  // within a source group (mock-only, then course) a question repeats only when its unseen ones run out
   let forced = 0;
-  for (const [d, k] of Object.entries(q)) forced += Math.max(0, k - (pool.filter((p) => p.domain === +d).length - first.filter((x) => x.domain === +d).length));
+  for (const [d, k] of Object.entries(q)) {
+    const mo = pool.filter((p) => p.domain === +d && p.mockOnly), co = pool.filter((p) => p.domain === +d && !p.mockOnly);
+    const moUnseen = mo.filter((p) => !seen.has(p.id)).length, coUnseen = co.filter((p) => !seen.has(p.id)).length;
+    const fromMo = Math.min(k, mo.length), fromCo = k - fromMo;
+    forced += Math.max(0, fromMo - moUnseen) + Math.max(0, fromCo - coUnseen);
+  }
   assert.equal(reused, forced);
 });
 t("a draw fails loudly when a domain pool is too small", () => {

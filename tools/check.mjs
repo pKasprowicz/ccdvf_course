@@ -2,6 +2,7 @@
 import { ITEMS, byId } from "../public/js/data/items.js";
 import { UNITS } from "../public/js/data/units.js";
 import { SOURCES } from "../public/js/data/sources.js";
+import { MOCK } from "../public/js/data/mock_pool.js";
 const isNode = typeof process !== "undefined" && !!process.versions?.node;
 const fs = isNode ? await import("node:fs") : null;
 
@@ -83,12 +84,24 @@ for (const u of UNITS) {
 }
 // answer-length tell: if the correct option is usually the longest, learners can pass by picking it (chance is 25%)
 {
-  const qs = UNITS.flatMap((u) => [...u.guess, ...u.cases]);
+  const qs = [...UNITS.flatMap((u) => [...u.guess, ...u.cases]), ...MOCK];
   const longest = qs.filter((c) => c.o[c.a].length >= Math.max(...c.o.filter((_, i) => i !== c.a).map((o) => o.length))).length;
   const share = longest / qs.length;
   console.log(`answer length: the correct option is the longest or tied in ${longest} of ${qs.length} questions (${Math.round(share * 100)}%; chance is 25%)`);
   if (share > 0.4) err(`correct option is the longest in ${Math.round(share * 100)}% of questions (limit 40%): lengthen or rewrite the distractors`);
   for (const c of qs) if (new Set(c.o.map((o) => o.trim().toLowerCase())).size !== c.o.length) err(`question "${c.q.slice(0, 50)}": duplicate options`);
+}
+// mock-only pool: structure and per-domain counts against twice the quota
+{
+  const quota = { 1: 12, 2: 14, 3: 6, 4: 7, 5: 8, 6: 10, 7: 6, 8: 7 }, have = {};
+  for (const c of MOCK) {
+    have[c.d] = (have[c.d] || 0) + 1;
+    if (!(c.d >= 1 && c.d <= 8)) err(`mock question "${c.q.slice(0, 40)}": bad domain ${c.d}`);
+    if (c.o.length !== 4 || !(c.a >= 0 && c.a < 4)) err(`mock question "${c.q.slice(0, 40)}": needs 4 options and a valid answer index`);
+    if (!nums.has(c.u)) err(`mock question "${c.q.slice(0, 40)}": unknown unit ${c.u}`);
+  }
+  if (new Set(MOCK.map((c) => c.q)).size !== MOCK.length) err("mock pool has duplicate questions");
+  console.log(`mock-only questions: ${MOCK.length} (target ${2 * 70}); per domain ${Object.keys(quota).map((d) => `D${d} ${have[d] || 0}/${2 * quota[d]}`).join(", ")}`);
 }
 // sources
 for (const [k, s] of Object.entries(SOURCES)) {

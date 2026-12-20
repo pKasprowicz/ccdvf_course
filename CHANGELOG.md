@@ -6,6 +6,16 @@ All notable changes to this course. Versions follow [Semantic Versioning 2.0.0](
 
 See `TODO.md` for planned work.
 
+## [1.4.0] - 2026-12-20
+
+### Added
+- A mock-only question pool, `public/js/data/mock_pool.js`: 48 original questions, most with a trace, config, log or table (D1 8, D2 8, D3 4, D4 5, D5 6, D6 7, D7 4, D8 6). The mock draws these first, unseen before seen, and fills a domain from unit questions only while it has fewer mock-only questions than its quota. The Mock page says how many of the pool are mock-only.
+- Checks for the pool in `tools/check.mjs` (domain, four options, valid unit, no duplicates, progress against 2x quota per domain) and two tests in `tools/test-mock.mjs` (18 now).
+
+### Notes
+- The pool is not finished: the target is 140 and 92 are still to write (see `TODO.md`). Until then each mock repeats all 48.
+- Saved progress and mock history stay valid.
+
 ## [1.3.1] - 2026-12-20
 
 ### Added

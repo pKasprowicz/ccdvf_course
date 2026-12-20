@@ -1,6 +1,7 @@
 // Mock exam page: 70 questions, 120 minutes, weighted by the exam domains. Stored apart from course progress
 // (localStorage key ccdvf.mock.v1) so it never touches the saved-progress format.
 import { UNITS } from "./data/units.js";
+import { MOCK } from "./data/mock_pool.js";
 import { SKILLS } from "./data/skills.js";
 import { BLUEPRINT } from "./data/blueprint.js";
 import { EXAM, quotas, buildPool, draw, grade, deadline, msLeft } from "./mock_logic.js";
@@ -13,7 +14,7 @@ const clock = (ms) => { const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600)
 const mins = (ms) => Math.round(ms / 60000) + " min";
 
 let pool = null, byId = null;
-const ensurePool = () => { if (!pool) { pool = buildPool(UNITS, SKILLS); byId = Object.fromEntries(pool.map((p) => [p.id, p.c])); } };
+const ensurePool = () => { if (!pool) { pool = buildPool(UNITS, SKILLS, MOCK); byId = Object.fromEntries(pool.map((p) => [p.id, p.c])); } };
 
 export function mockPage(ctx, sub) {
   const { app, esc, now, go } = ctx;
@@ -38,7 +39,7 @@ export function mockPage(ctx, sub) {
     <section class="card"><p>A practice run shaped like the real CCDV-F exam: <b>${EXAM.questions} multiple-choice scenario questions in ${EXAM.minutes} minutes</b>, with the number of questions per domain matching the exam weights (Exam Guide v1.1). There is no feedback until you submit. You can skip, flag and go back, and the clock keeps running if you close the tab.</p>
     <table class="t"><tr><th>Domain</th><th>Weight</th><th>Questions</th></tr>${BLUEPRINT.map((b) => `<tr><td>${b.n}. ${esc(b.title)}</td><td>${b.weight}%</td><td>${q[b.n]}</td></tr>`).join("")}</table>
     <div class="row"><button class="btn primary" id="mstart">Start the mock exam</button></div>
-    <p class="note">Drawn from ${pool.length} course questions, preferring ones you have not met in an earlier mock. They also appear in unit practice, so you may remember some: treat the score as an upper bound, and take the mock after a few days of spaced review. The real exam's pass mark is 720 on a 1000-point scale and the guide does not say how raw answers map to it, so this page reports percent correct, not a pass or fail.</p></section>
+    <p class="note">Drawn from ${pool.length} questions, preferring ones you have not met in an earlier mock. ${pool.filter((p) => p.mockOnly).length} of them were written for the mock only and never appear in practice; where a domain has too few of those, course questions fill in, and you may remember them. Treat the score as an upper bound while the mock-only set is still growing, and take the mock after a few days of spaced review. The real exam's pass mark is 720 on a 1000-point scale and the guide does not say how raw answers map to it, so this page reports percent correct, not a pass or fail.</p></section>
     ${hist.length ? `<section class="card"><h2>Earlier attempts</h2><table class="t"><tr><th>Date</th><th>Score</th><th>Time used</th><th>Weakest domain</th></tr>${hist.map((h) => { const w = weakest(h.byDomain); return `<tr><td>${new Date(h.at).toLocaleDateString()}</td><td>${h.correct}/${h.total} (${Math.round((100 * h.correct) / h.total)}%)</td><td>${mins(h.usedMs)}</td><td>${esc(domainTitle(w.d))} (${w.pct}%)</td></tr>`; }).join("")}</table>${store.last ? `<p><a href="#/mock/results">Review the last attempt</a></p>` : ""}</section>` : ""}`;
     document.getElementById("mstart").onclick = () => {
       const seen = new Set(store.history.flatMap((h) => h.qids));
