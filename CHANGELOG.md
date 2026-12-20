@@ -6,6 +6,11 @@ All notable changes to this course. Versions follow [Semantic Versioning 2.0.0](
 
 See `TODO.md` for planned work.
 
+## [1.6.0] - 2026-12-20
+
+### Changed
+- Moving progress between devices now has its own Sync tab (`#/sync`) instead of a card at the bottom of the Progress map. Copy link, Save as file, the import box and Erase progress here moved with it. The Progress page keeps the map and points to the Sync tab. Links made in 1.5.x (`#/sync/<code>`) still open the same confirmation screen.
+
 ## [1.5.1] - 2026-12-20
 
 ### Fixed

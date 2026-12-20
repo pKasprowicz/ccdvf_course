@@ -185,7 +185,7 @@ function route() {
   const badge = document.getElementById("duebadge"); if (badge) { badge.textContent = due; badge.hidden = !due; }
   document.querySelectorAll("nav a").forEach((l) => l.classList.toggle("on", l.getAttribute("href") === `#/${a || ""}`));
   try {
-    if (a === "unit") unitPage(+b, c); else if (a === "review") reviewPage(); else if (a === "tests") testsPage(b); else if (a === "mock") mockPage({ app, esc, now, go }, b); else if (a === "progress") progressPage(); else if (a === "sync") syncPage(b); else if (a === "blueprint") blueprintPage(); else if (a === "lab") labPage(); else if (a === "method") methodPage(); else if (a === "sources") sourcesPage(); else homePage();
+    if (a === "unit") unitPage(+b, c); else if (a === "review") reviewPage(); else if (a === "tests") testsPage(b); else if (a === "mock") mockPage({ app, esc, now, go }, b); else if (a === "progress") progressPage(); else if (a === "sync") (b ? syncPage(b) : syncHomePage()); else if (a === "blueprint") blueprintPage(); else if (a === "lab") labPage(); else if (a === "method") methodPage(); else if (a === "sources") sourcesPage(); else homePage();
   } catch (e) { app.innerHTML = `<div class="card"><h2>Something broke</h2><pre>${esc(e.stack || e)}</pre></div>`; console.error(e); }
   window.scrollTo(0, 0);
 }
@@ -346,12 +346,12 @@ async function syncPage(code) {
   const readMock = () => { try { return { current: null, last: null, history: [], ...JSON.parse(localStorage.getItem(X.MOCK_KEY)) }; } catch { return { current: null, last: null, history: [] }; } };
   if (code && code !== "review") {
     app.innerHTML = `<div class="card"><h2>Reading the link\u2026</h2></div>`;
-    try { pending = await X.decode(code); } catch { pending = null; app.innerHTML = `<div class="card"><h2>That link could not be read</h2><p>It may have been cut short by a messaging app. Make a new link, or use Save as file on the other device.</p><p class="row"><a class="btn" href="#/progress">Back to Progress</a></p></div>`; return; }
+    try { pending = await X.decode(code); } catch { pending = null; app.innerHTML = `<div class="card"><h2>That link could not be read</h2><p>It may have been cut short by a messaging app. Make a new link, or use Save as file on the other device.</p><p class="row"><a class="btn" href="#/sync">Back to Sync</a></p></div>`; return; }
     history.replaceState(null, "", location.pathname + location.search + "#/sync/review");
   }
-  if (!pending) { app.innerHTML = `<div class="card"><h2>Nothing to import</h2><p class="row"><a class="btn" href="#/progress">Back to Progress</a></p></div>`; return; }
+  if (!pending) { app.innerHTML = `<div class="card"><h2>Nothing to import</h2><p class="row"><a class="btn" href="#/sync">Back to Sync</a></p></div>`; return; }
   const inc = pending, sum = X.summarise(state, readMock(), inc);
-  app.innerHTML = `<div class="card"><h2>Merge progress from another device?</h2><p>This copy has <b>${sum.items}</b> items with progress (${sum.newer} newer or new here), <b>${sum.tests}</b> tests and <b>${sum.mocks}</b> mock attempts (${sum.newMocks} new here). Merging keeps the more recently reviewed copy of each item and adds what is missing. Nothing on this device is overwritten by older data. Only merge a link that you made yourself.</p><p class="row"><button class="btn primary" id="ok">Merge</button><a class="btn ghost" href="#/progress" id="no">Cancel</a></p></div>`;
+  app.innerHTML = `<div class="card"><h2>Merge progress from another device?</h2><p>This copy has <b>${sum.items}</b> items with progress (${sum.newer} newer or new here), <b>${sum.tests}</b> tests and <b>${sum.mocks}</b> mock attempts (${sum.newMocks} new here). Merging keeps the more recently reviewed copy of each item and adds what is missing. Nothing on this device is overwritten by older data. Only merge a link that you made yourself.</p><p class="row"><button class="btn primary" id="ok">Merge</button><a class="btn ghost" href="#/sync" id="no">Cancel</a></p></div>`;
   document.getElementById("no").onclick = () => { pending = null; };
   document.getElementById("ok").onclick = () => { const r = X.applyImport(state, readMock(), inc); state = { ...blank(), ...r.progress }; save(); localStorage.setItem(X.MOCK_KEY, JSON.stringify(r.mock)); pending = null; app.innerHTML = `<div class="card"><h2>Merged</h2><p>${sum.newer} items updated or added, ${sum.newMocks} mock attempts added.</p><p class="row"><a class="btn primary" href="#/progress">See progress</a><a class="btn" href="#/review">Start a review</a></p></div>`; const due = S.dueIds(state.items, VALID, now()).length; const badge = document.getElementById("duebadge"); if (badge) { badge.textContent = due; badge.hidden = !due; } };
 }
@@ -359,10 +359,15 @@ async function syncPage(code) {
 /* ---------- progress ---------- */
 const NAMES = ["new", "box 1", "box 2", "box 3", "box 4", "box 5", "box 6"];
 function progressPage() {
-  const readMock = () => { try { return { current: null, last: null, history: [], ...JSON.parse(localStorage.getItem(X.MOCK_KEY)) }; } catch { return { current: null, last: null, history: [] }; } };
   app.innerHTML = `<h1>Progress map</h1><p>Every item, coloured by strength: <i class="chip b0"></i> not started <i class="chip b1"></i> box 1 <i class="chip b2"></i> 2 <i class="chip b3"></i> 3 <i class="chip b4"></i> 4 <i class="chip b5"></i> 5 <i class="chip b6"></i> 6. Hover for the memory aid and next due date.</p>
   ${UNITS.filter((u) => !u.application).map((u) => `<h3>Unit ${u.n}: ${esc(u.title)}</h3><div class="map">${unitItems(u.n).map((it) => { const st = state.items[it.id]; return `<a class="mapitem b${st ? st.box : 0}" href="#/unit/${u.n}/meet" title="${esc(it.aid)} \u2014 ${st ? "due " + new Date(st.due).toLocaleDateString("en-GB") : "not started"}">${esc(it.term)}<small>${st ? NAMES[st.box] : "new"}</small></a>`; }).join("")}</div>`).join("")}
-  <section class="card"><h2>Move progress to another device</h2><p>Progress lives only in this browser. Make a link, send it to yourself (message, mail, a note), and open it on the other device. That device shows what it would add and asks before it merges. The data sits after the # of the link, so no server receives it. It carries your item progress, tests, lab ticks and mock attempts. When both devices have an item, the more recently reviewed copy wins; nothing is overwritten.</p><p class="row"><button class="btn primary" id="mklink">Copy link</button><button class="btn" id="mkfile">Save as file</button></p><p class="note" id="linkinfo"></p><h3>Receive</h3><p>Open a link from the other device, or paste a link or code here, or choose a saved file.</p><textarea id="imp" rows="3" placeholder="Paste a link or code here"></textarea><p class="row"><button class="btn primary" id="merge">Check and merge</button><input type="file" id="impfile" accept=".json,.txt,application/json" aria-label="Choose a progress file"><button class="btn ghost" id="reset">Erase progress here</button></p><p id="msg" class="note" role="status"></p></section>`;
+  <section class="card"><h2>Using another device?</h2><p>Move your progress with a link on the <a href="#/sync">Sync</a> tab. Nothing leaves your browser unless you send the link yourself.</p></section>`;
+}
+
+/* ---------- sync tab ---------- */
+function syncHomePage() {
+  const readMock = () => { try { return { current: null, last: null, history: [], ...JSON.parse(localStorage.getItem(X.MOCK_KEY)) }; } catch { return { current: null, last: null, history: [] }; } };
+  app.innerHTML = `<h1>Sync progress</h1><section class="card"><h2>Move progress to another device</h2><p>Progress lives only in this browser. Make a link, send it to yourself (message, mail, a note), and open it on the other device. That device shows what it would add and asks before it merges. The data sits after the # of the link, so no server receives it. It carries your item progress, tests, lab ticks and mock attempts. When both devices have an item, the more recently reviewed copy wins; nothing is overwritten.</p><p class="row"><button class="btn primary" id="mklink">Copy link</button><button class="btn" id="mkfile">Save as file</button></p><p class="note" id="linkinfo"></p><h3>Receive</h3><p>Open a link from the other device, or paste a link or code here, or choose a saved file.</p><textarea id="imp" rows="3" placeholder="Paste a link or code here"></textarea><p class="row"><button class="btn primary" id="merge">Check and merge</button><input type="file" id="impfile" accept=".json,.txt,application/json" aria-label="Choose a progress file"><button class="btn ghost" id="reset">Erase progress here</button></p><p id="msg" class="note" role="status"></p></section>`;
   const msg = (t) => { document.getElementById("msg").textContent = t; };
   const build = async () => X.encode(X.pack(state, readMock()));
   document.getElementById("mklink").onclick = async () => { try { const code = await build(), link = X.makeLink(location.origin + location.pathname, code); document.getElementById("linkinfo").textContent = `Link of ${link.length} characters${link.length > 6000 ? ". Long: some messaging apps cut long links, so use Save as file if it fails there." : "."}`; try { await navigator.clipboard.writeText(link); msg("Link copied. Open it on the other device."); } catch { document.getElementById("imp").value = link; msg("Could not use the clipboard. The link is in the box below: select it, copy it and open it on the other device."); } } catch { msg("Could not make a link in this browser."); } };
@@ -372,6 +377,7 @@ function progressPage() {
   document.getElementById("impfile").onchange = (e) => { const f = e.target.files[0]; if (f) f.text().then(toSync); };
   document.getElementById("reset").onclick = () => { if (confirm("Erase all progress in this browser?")) { state = blank(); save(); route(); } };
 }
+
 
 /* ---------- lab ---------- */
 function labPage() {
