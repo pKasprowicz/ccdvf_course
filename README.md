@@ -40,6 +40,9 @@ Items are asked in four forms, chosen by strength (Leitner box) in `public/js/fo
 
 The mock draws first from `public/js/data/mock_pool.js`: questions written only for the mock, never shown in practice, review or tests, each tagged with its exam domain and a unit to revisit after a miss, most with a trace, config, log or usage table in the `art` field. Where a domain has fewer mock-only questions than its quota, unit questions fill in. `tools/check.mjs` prints the progress against the target of twice the quota per domain.
 
+## Moving progress between devices
+Progress is stored only in the browser (`ccdvf.v1`, and `ccdvf.mock.v1` for mock attempts). The Progress page makes a transfer link: the data is JSON, compressed with `CompressionStream` (deflate-raw) and written in base64url after the `#`, which browsers never send to a server. Opening the link on another device (or pasting it, or choosing a saved file) shows a summary and asks before merging. The merge keeps the more recently reviewed copy of each item, ORs unit and lab flags, keeps the better score, and unions mock attempts by start time, so it is safe to repeat and the order does not matter. Imported data is cleaned first (`public/js/sync.js`, tested by `tools/test-sync.mjs`). It is a manual transfer, not live sync; only merge links you made yourself. Not built: QR codes (a QR holds about 2.9 KB, so it would need a library and may not fit) and cloud sync (needs a token or an account).
+
 ## Hands-on lab
 
 `#/lab` is an 8-step build-and-break exercise (a small refund agent in Python). Its code was checked offline against `anthropic` 2.23.0 with a mocked server, and the MCP server against `mcp` 1.30 and 2.4 (see the header of `public/js/data/lab.js`). All eight steps were also run live on 2026-12-20 (steps 1 to 7 against `claude-haiku-5-5`, step 8 through Claude Code) and worked as written. Model behaviour can differ on other models or later dates.

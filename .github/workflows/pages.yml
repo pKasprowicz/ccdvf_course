@@ -29,6 +29,7 @@ jobs:
       - run: TZ=UTC node tools/test-schedule.mjs
       - run: node tools/test-mock.mjs
       - run: node tools/test-forms.mjs
+      - run: node tools/test-sync.mjs
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

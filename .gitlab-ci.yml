@@ -12,6 +12,7 @@ check:
     - TZ=UTC node tools/test-schedule.mjs
     - node tools/test-mock.mjs
     - node tools/test-forms.mjs
+    - node tools/test-sync.mjs
   rules:
     - if: $CI_COMMIT_BRANCH
 

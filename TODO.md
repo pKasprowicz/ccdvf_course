@@ -65,3 +65,5 @@ The Blueprint page lists these; the check counts scenario questions per exam-gui
 ## Versioning of these changes
 
 Fixing question quality or adding scenario questions is a PATCH. A new test mode or page is a MINOR. Anything that renumbers units or invalidates saved progress is a MAJOR. See README "Versioning".
+
+- [ ] **Transfer follow-ups.** 1.5.0 added link and file transfer. Open: a QR code for short links (needs a small generator; check the size fits), GitHub Gist sync if daily device switching turns out to be common (needs a classic token with the gist scope; not confirmed that fine-grained tokens work), and keeping a pending import across a reload of `#/sync/review`.

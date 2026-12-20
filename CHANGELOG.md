@@ -6,6 +6,16 @@ All notable changes to this course. Versions follow [Semantic Versioning 2.0.0](
 
 See `TODO.md` for planned work.
 
+## [1.5.0] - 2026-12-20
+
+### Added
+- Link transfer between devices. The Progress page makes a link (or a file) that carries item progress, tests, lab ticks and mock attempts, compressed into the part after `#` so no server receives it. Opening it on another device shows what it would add and merges only after you confirm. The merge keeps the more recently reviewed copy of each item and is safe to repeat. Pasted links, files and the older `CCDVF1:` code are all accepted.
+- Imported data is cleaned before use: unknown fields, prototype keys, deep or oversized values and malformed items are dropped.
+- `tools/test-sync.mjs`, 12 tests (round trips, size, old code, hostile payloads, merge order, repeat import, mock history), run in both CI workflows.
+
+### Changed
+- Mock attempts now travel with progress; the old copy code did not carry them.
+
 ## [1.4.4] - 2026-12-20
 
 ### Fixed
