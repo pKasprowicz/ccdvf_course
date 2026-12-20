@@ -9,6 +9,17 @@ const errs = [];
 const err = (m) => errs.push(m);
 const nums = new Set(UNITS.map((u) => u.n));
 
+// lab
+import { LAB } from "../public/js/data/lab.js";
+{
+  const ids = new Set();
+  for (const s of LAB.steps) {
+    if (ids.has(s.id)) err(`lab: duplicate step ${s.id}`);
+    ids.add(s.id);
+    for (const f of ["title", "goal", "code", "done", "q", "a"]) if (!s[f]) err(`lab step ${s.id}: missing ${f}`);
+    if (!s.domains?.length || s.domains.some((d) => d < 1 || d > 8)) err(`lab step ${s.id}: bad domains`);
+  }
+}
 // items
 const seen = new Set();
 for (const it of ITEMS) {

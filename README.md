@@ -22,3 +22,7 @@ Both files also run in a browser console (`await import('/tools/check.mjs')` fro
 - Items: `public/js/data/items.js`. Units, lessons, questions: `public/js/data/units.js`. Sources and their verification status: `public/js/data/sources.js`.
 - Scenario questions must list `uses: [item ids]`; the check fails if a unit uses an item taught later.
 - Facts that change (models, prices, defaults, spec revisions) are dated 2026-12-20. Re-verify against the sources page before relying on them.
+
+## Hands-on lab
+
+`#/lab` is an 8-step build-and-break exercise (a small refund agent in Python). Its code was not executed by the author: expect to fix SDK argument names against the docs.

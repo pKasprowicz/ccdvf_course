@@ -2,6 +2,7 @@ import { ITEMS, byId } from "./data/items.js";
 import { UNITS, unit } from "./data/units.js";
 import { SOURCES } from "./data/sources.js";
 import { BLUEPRINT } from "./data/blueprint.js";
+import { LAB } from "./data/lab.js";
 import * as S from "./schedule.js";
 
 /* ---------- helpers ---------- */
@@ -200,7 +201,7 @@ function route() {
   const badge = document.getElementById("duebadge"); if (badge) { badge.textContent = due; badge.hidden = !due; }
   document.querySelectorAll("nav a").forEach((l) => l.classList.toggle("on", l.getAttribute("href") === `#/${a || ""}`));
   try {
-    if (a === "unit") unitPage(+b, c); else if (a === "review") reviewPage(); else if (a === "tests") testsPage(b); else if (a === "progress") progressPage(); else if (a === "blueprint") blueprintPage(); else if (a === "method") methodPage(); else if (a === "sources") sourcesPage(); else homePage();
+    if (a === "unit") unitPage(+b, c); else if (a === "review") reviewPage(); else if (a === "tests") testsPage(b); else if (a === "progress") progressPage(); else if (a === "blueprint") blueprintPage(); else if (a === "lab") labPage(); else if (a === "method") methodPage(); else if (a === "sources") sourcesPage(); else homePage();
   } catch (e) { app.innerHTML = `<div class="card"><h2>Something broke</h2><pre>${esc(e.stack || e)}</pre></div>`; console.error(e); }
   window.scrollTo(0, 0);
 }
@@ -225,7 +226,7 @@ function homePage() {
   <p class="next">${esc(S.describeNext(S.nextReview(state.items, VALID, now()), now()))}</p>
   <section class="callout"><b>Aligned to the official guide.</b> Units 13 to 19 were added after reading the CCDV-F Exam Guide v1.1 (effective 2026-12-07): 70 questions (60 scored), 120 minutes, pass 720/1000, scenario-based. See the <a href="#/blueprint">blueprint map</a> for what is covered and what is not. The exam rewards applied judgment on traces, configs and error output, so this course teaches the vocabulary and mechanics: also build one small agent yourself, as the guide advises. Every unit lists its sources and whether each page was read in full, summarised, or only listed (see <a href="#/sources">Sources</a>). Figures are dated 2026-12-20.</section>
   <h2>Units</h2><div class="units">${UNITS.map((u) => { const s = Ur(u.n); return `<a class="unit ${s.done ? "done" : ""}" href="#/unit/${u.n}/${u.guess.length ? "guess" : "meet"}"><span class="num">${u.n}</span><span><b>${esc(u.title)}</b><small>${u.application ? "applies everything" : unitItems(u.n).length + " items"} \u00b7 ${u.minutes} min${s.best ? ` \u00b7 checkpoint ${s.best}/10` : ""}${s.practised && !s.done ? " \u00b7 practised" : ""}</small></span><span class="st">${s.done ? "\u2713" : ""}</span></a>`; }).join("")}</div>
-  <p class="row"><a class="btn" href="#/blueprint">Exam blueprint map</a><a class="btn" href="#/tests">Tests</a><a class="btn" href="#/progress">Progress map</a><a class="btn ghost" href="#/sources">Sources</a></p>`;
+  <p class="row"><a class="btn" href="#/lab">Hands-on lab</a><a class="btn" href="#/blueprint">Exam blueprint map</a><a class="btn" href="#/tests">Tests</a><a class="btn" href="#/progress">Progress map</a><a class="btn ghost" href="#/sources">Sources</a></p>`;
 }
 
 /* ---------- unit page ---------- */
@@ -374,12 +375,29 @@ function progressPage() {
   document.getElementById("reset").onclick = () => { if (confirm("Erase all progress in this browser?")) { state = blank(); save(); route(); } };
 }
 
+/* ---------- lab ---------- */
+function labPage() {
+  const L = (state.lab ||= {});
+  const doneN = LAB.steps.filter((s) => L[s.id]).length;
+  app.innerHTML = `<h1>${esc(LAB.title)}</h1><p>${esc(LAB.intro)}</p>
+  <p class="meta">About ${LAB.minutes} minutes \u00b7 <b id="labcount">${doneN}/${LAB.steps.length}</b> steps done \u00b7 not graded: you tick a step when its check passes on your machine.</p>
+  ${LAB.steps.map((s) => `<section class="card"><h2>${esc(s.title)}</h2><p class="meta">Exam domains: ${s.domains.join(", ")}</p><p>${esc(s.goal)}</p>
+  <pre><code>${esc(s.code)}</code></pre><p><b>Done when:</b> ${esc(s.done)}</p>
+  <details><summary><b>Answer first, then open:</b> ${esc(s.q)}</summary><p>${esc(s.a)}</p></details>
+  <label class="row"><input type="checkbox" data-step="${s.id}" ${L[s.id] ? "checked" : ""}> I ran it and the check passed</label></section>`).join("")}
+  <section class="card"><h2>Before you call it shipped</h2><ul>${LAB.finish.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></section>`;
+  app.querySelectorAll("input[data-step]").forEach((el) => el.addEventListener("change", () => {
+    L[el.dataset.step] = el.checked; save();
+    document.getElementById("labcount").textContent = `${LAB.steps.filter((s) => L[s.id]).length}/${LAB.steps.length}`;
+  }));
+}
+
 /* ---------- blueprint ---------- */
 function blueprintPage() {
   const done = (n) => !!Ur(n).done;
   app.innerHTML = `<h1>Exam blueprint map</h1><p>Source: Claude Certified Developer \u2013 Foundations Exam Guide v1.1, effective 2026-12-07 (<a href="${SOURCES.examguide.url}" target="_blank" rel="noopener">certification page</a>). 70 items (60 scored, 10 unscored), 120 minutes, scaled pass mark 720 of 1000, scenario-based multiple choice. Weights are approximate shares of scored items.</p>
   <table class="t wide"><tr><th>Domain</th><th>Weight</th><th>Skills measured</th><th>Units</th><th>Honest gap</th></tr>${BLUEPRINT.map((d) => `<tr><td><b>${d.n}. ${esc(d.title)}</b></td><td>${d.weight}%</td><td>${esc(d.skills)}</td><td>${d.units.map((n) => `<a href="#/unit/${n}/meet">${n}${done(n) ? " \u2713" : ""}</a>`).join(", ")}</td><td>${esc(d.gap)}</td></tr>`).join("")}</table>
-  <section class="card"><h2>What the guide says to do</h2><ul><li>Self-assess against each objective in the blueprint.</li><li>Read the official docs for the Messages API, Claude Agent SDK, Managed Agents, Claude Code and MCP.</li><li>Build and ship at least one tool-using agent or workflow with custom tools or an MCP server, structured outputs, prompt caching, an evaluation against a golden set and deterministic guardrails.</li><li>Practise the sample questions in section 7 of the guide.</li></ul><p class="note">Exam content is confidential: this course contains no exam questions; all scenarios here are original.</p></section>`;
+  <section class="card"><h2>What the guide says to do</h2><ul><li>Self-assess against each objective in the blueprint.</li><li>Read the official docs for the Messages API, Claude Agent SDK, Managed Agents, Claude Code and MCP.</li><li>Build and ship at least one tool-using agent (<a href="#/lab">the hands-on lab</a> walks you through one) or workflow with custom tools or an MCP server, structured outputs, prompt caching, an evaluation against a golden set and deterministic guardrails.</li><li>Practise the sample questions in section 7 of the guide.</li></ul><p class="note">Exam content is confidential: this course contains no exam questions; all scenarios here are original.</p></section>`;
 }
 
 /* ---------- method + sources ---------- */
