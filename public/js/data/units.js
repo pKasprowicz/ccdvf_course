@@ -149,7 +149,7 @@ const BASE = [
   {
     n: 8, title: "Context and prompt caching", minutes: 25, sources: ["caching", "pricing"],
     lesson: `<p><b>Prompt caching</b> reuses a processed prefix. The prefix is built in the order <b>tools, then system, then messages</b>; a <code>cache_control</code> breakpoint marks where it ends. Put static material first and varying material (timestamps, the new user message) after the breakpoint.</p>
-<p>Economics: default <b>TTL</b> is 5 minutes, refreshed free on every hit; a 1-hour TTL costs more. A <b>write</b> costs 1.25x base input (2x for 1-hour); a <b>read</b> costs a fraction of base input (10% in general, lower on newer models, e.g. 5% on Opus 5.5 and Sonnet 5.5). Check <code>cache_creation_input_tokens</code> and <code>cache_read_input_tokens</code> in <code>usage</code>.</p>
+<p>Economics: default <b>TTL</b> is 5 minutes, refreshed free on every hit; a 1-hour TTL costs more. A <b>write</b> costs 1.25x base input (2x for 1-hour); a <b>read</b> costs a fraction of base input (10% in general, 5% on Opus 5.5 and Sonnet 5.5, 2.5% on Fable 5.1 and later). Check <code>cache_creation_input_tokens</code> and <code>cache_read_input_tokens</code> in <code>usage</code>.</p>
 <p><b>Invalidation:</b> the prefix hash is cumulative. Changing any block at or before the breakpoint (a timestamp in the system prompt, a reordered tool) means no hit and a new write each time. Prompts under the model's <b>minimum length</b> are processed uncached <i>without an error</i>: both counts read 0.</p>
 <p class="note">Cache read multipliers differ by model and change. Source dated 2026-12-20.</p>`,
     guess: [

@@ -53,10 +53,10 @@ const CORE = [
   I(5, "m-haiku", "Claude Haiku", "Fastest and cheapest; high-volume tasks like classification, extraction and routing", "Haiku = short and quick.", ["haiku"]),
   I(5, "m-fable", "Claude Fable", "Top tier for demanding reasoning and long-horizon agentic work (5.2: $8 in / $40 out per MTok)", "Fable = an epic: the longest, hardest stories.", ["fable"]),
   I(5, "effort", "effort", "output_config.effort (low to max): how many tokens Claude spends on thinking, text and tool calls", "A thoroughness dial: low, medium, high, xhigh, max.", ["output_config.effort", "effort parameter", "effort level"]),
-  I(5, "adaptive-thinking", "adaptive thinking", "Claude decides when and how much to think; effort steers it; manual budget_tokens is gone on 4.7+", "Thinks when needed, like a person.", ["adaptive"]),
-  I(5, "batch-api", "Message Batches API", "Asynchronous bulk processing at 50% off", "Bulk order, half price, wait for delivery.", ["batch api", "batches", "batch processing", "message batches"]),
+  I(5, "adaptive-thinking", "adaptive thinking", "Claude decides when and how much to think; effort steers it; manual budget_tokens is a 400 on current Claude 5 models", "Thinks when needed, like a person.", ["adaptive"]),
+  I(5, "batch-api", "Message Batches API", "Asynchronous bulk processing at 50% off; up to 24 h; match results by custom_id, not order", "Bulk order, half price, wait for delivery.", ["batch api", "batches", "batch processing", "message batches"]),
   I(5, "streaming", "streaming", "Server-sent events deliver the reply as it is generated; stop_reason arrives in message_delta", "Water from a tap instead of a bucket.", ["stream", "sse", "server-sent events"]),
-  I(5, "token-counting", "token counting", "Endpoint that counts a request's tokens before you send it", "Weigh the parcel before posting.", ["count tokens", "token count"]),
+  I(5, "token-counting", "token counting", "Free endpoint that estimates a request's input tokens before you send it", "Weigh the parcel before posting.", ["count tokens", "token count"]),
 
   // ---------- Unit 6: Prompting and structured output ----------
   I(6, "clear-instructions", "be clear and direct", "State task, audience, format and constraints explicitly instead of hinting", "Brief a smart new colleague with no context.", ["clear and direct", "clear instructions"]),
@@ -75,7 +75,7 @@ const CORE = [
   I(7, "client-tools", "client tools", "Tools your app executes: your own, or Anthropic-schema ones like bash, text_editor, memory", "Your kitchen, your cooking.", ["client tool", "client-executed tools"]),
   I(7, "server-tools", "server tools", "Tools Anthropic runs (web_search, web_fetch, code_execution, tool_search); you send no tool_result", "Anthropic's kitchen: you only read the result.", ["server tool", "server-executed tools"]),
   I(7, "agentic-loop", "agentic loop", "Repeat while stop_reason is tool_use: run the tools, append results, call again", "Ask, do, report, repeat.", ["tool loop", "agent loop", "tool use loop"]),
-  I(7, "tool-choice", "tool_choice", "Controls tool calling: auto (default) or none; any / tool force a call on models that allow it", "The steering wheel for tool use.", ["tool choice"]),
+  I(7, "tool-choice", "tool_choice", "Controls tool calling: auto (default) or none; any / tool force a call, but are a 400 on Opus 5.5, Sonnet 5.5, Fable 5.1+", "The steering wheel for tool use.", ["tool choice"]),
   I(7, "parallel-tools", "parallel tool use", "Claude may emit several tool_use blocks in one turn; return all results together", "Several orders at once, one tray back.", ["parallel tool calls", "parallel tools"]),
   I(7, "tool-runner", "tool runner", "SDK helper that runs the agentic loop for you", "Autopilot for the loop.", ["tool_runner", "toolrunner"]),
   I(7, "no-text-after-result", "no text after tool_result", "Extra text right after tool results can cause empty end_turn replies; send only the results", "Hand over the receipts, do not chat."),
@@ -86,7 +86,7 @@ const CORE = [
   I(8, "prefix-order", "tools, system, messages", "The order in which the cached prefix is built", "T-S-M: tools first, messages last.", ["tools system messages", "tools then system then messages"]),
   I(8, "cache-ttl", "cache TTL", "Default 5 minutes, refreshed on each use; a 1-hour option costs more", "A milk carton date: five minutes unless you pay for an hour.", ["ttl", "cache lifetime", "time to live"]),
   I(8, "cache-write-cost", "cache write price", "1.25x the base input price for 5-minute TTL; 2x for 1-hour", "Writing the bookmark costs a premium.", ["cache write", "cache write cost"]),
-  I(8, "cache-read-cost", "cache read price", "A fraction of base input: 10% in general, lower on newer models (5% on Opus 5.5 and Sonnet 5.5)", "Reading from the cache is nearly free.", ["cache read", "cache read cost"]),
+  I(8, "cache-read-cost", "cache read price", "A fraction of base input: 10% in general; 5% on Opus 5.5 and Sonnet 5.5; 2.5% on Fable 5.1+", "Reading from the cache is nearly free.", ["cache read", "cache read cost"]),
   I(8, "cache-usage", "cache usage fields", "cache_creation_input_tokens (written) and cache_read_input_tokens (hit) in usage", "Write counter and read counter: both 0 means no caching happened."),
   I(8, "cache-miss", "cache invalidation", "Any change at or before the breakpoint (such as a timestamp in system) breaks the match", "One changed byte upstream, whole prefix lost.", ["cache miss", "cache busting", "invalidation"]),
   I(8, "cache-min", "minimum cacheable length", "A prompt below the minimum is processed uncached, with no error", "Too short to bookmark, and nobody tells you."),
@@ -100,7 +100,7 @@ const CORE = [
   I(9, "parallelization", "parallelization", "Run independent subtasks at once (sectioning) or repeat one task for votes (voting)", "Many hands, same time.", ["parallel", "parallelisation"]),
   I(9, "orchestrator-workers", "orchestrator-workers", "A central LLM splits the task dynamically and delegates to worker LLMs", "A site manager with a crew.", ["orchestrator workers", "orchestrator"]),
   I(9, "evaluator-optimizer", "evaluator-optimizer", "One LLM generates, another critiques, looping until good enough", "Writer plus editor.", ["evaluator optimizer", "generator evaluator"]),
-  I(9, "managed-agents", "Claude Managed Agents", "Anthropic-hosted, configurable agent harness in managed infrastructure for long-running async work", "Rent the whole workshop, not just a hammer.", ["managed agents"]),
+  I(9, "managed-agents", "Claude Managed Agents", "Anthropic-hosted agent harness in managed infrastructure (beta) for long-running async work", "Rent the whole workshop, not just a hammer.", ["managed agents"]),
 
   // ---------- Unit 10: Model Context Protocol ----------
   I(10, "mcp", "MCP", "Model Context Protocol: an open standard connecting AI applications to external tools and data", "USB-C for AI integrations.", ["model context protocol"]),
@@ -112,7 +112,7 @@ const CORE = [
   I(10, "mcp-prompts", "MCP prompts", "Reusable templates that help structure interactions with the model", "Saved recipes.", ["prompts"]),
   I(10, "stdio", "stdio transport", "The server runs as a local subprocess; newline-delimited JSON-RPC over stdin/stdout", "A pipe to a program on this machine.", ["stdio"]),
   I(10, "streamable-http", "Streamable HTTP", "Remote transport: JSON-RPC via HTTP POST to one endpoint; replaces the deprecated HTTP+SSE", "The web-shaped cable.", ["streamable http", "http transport"]),
-  I(10, "mcp-connector", "MCP connector", "Messages API feature that reaches remote MCP servers without you writing an MCP client", "A hosted adapter.", ["mcp_connector"]),
+  I(10, "mcp-connector", "MCP connector", "Beta Messages API feature: calls tools of remote HTTPS MCP servers; no stdio, no resources or prompts", "A hosted adapter.", ["mcp_connector"]),
 
   // ---------- Unit 11: Claude Code ----------
   I(11, "claude-md", "CLAUDE.md", "Markdown file of persistent instructions that Claude Code loads each session", "The project's standing orders.", ["claude.md", "claudemd"]),
@@ -132,7 +132,7 @@ const CORE = [
   I(12, "indirect-injection", "indirect injection", "Injection hidden in data the model reads: a web page, an email, a tool result", "The trap is in the document, not the chat.", ["indirect prompt injection"]),
   I(12, "least-privilege", "least privilege", "Give the agent and its tools only the access the task needs", "A key for one door, not the master key.", ["principle of least privilege"]),
   I(12, "human-consent", "human approval", "Require explicit user consent before risky tool calls (the MCP spec says hosts must obtain it)", "A human signs the dangerous forms.", ["human in the loop", "human-in-the-loop", "consent", "user consent"]),
-  I(12, "untrusted-data", "separate data from instructions", "Mark untrusted content (e.g. inside tags) and tell Claude to treat it only as data", "Quarantine the strangers' mail."),
+  I(12, "untrusted-data", "separate data from instructions", "Deliver untrusted content as a tool_result (JSON-encoded), say where it came from, and state the policy", "Quarantine the strangers' mail."),
   I(12, "no-secrets", "no secrets in prompts", "Never put credentials in a system prompt: prompts can leak", "Whatever is in the prompt can come out.", ["prompt leak", "no secrets"]),
 ];
 
