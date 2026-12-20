@@ -38,6 +38,10 @@ t("each domain has at least 1.5x its quota in the pool", () => {
   const q = quotas(BLUEPRINT);
   for (const [d, k] of Object.entries(q)) assert.ok(pool.filter((p) => p.domain === +d).length >= 1.5 * k, `domain ${d} pool too small for variety`);
 });
+t("mock-only questions alone cover twice the quota in every domain", () => {
+  const q = quotas(BLUEPRINT);
+  for (const [d, k] of Object.entries(q)) assert.ok(MOCK.filter((c) => c.d === +d).length >= 2 * k, `domain ${d} has fewer mock-only questions than twice its quota`);
+});
 t("mock-only questions are valid: domain, answer index, unique text, not in the units", () => {
   const unitQs = new Set(UNITS.flatMap((u) => [...u.guess, ...u.cases]).map((c) => c.q));
   for (const c of MOCK) {

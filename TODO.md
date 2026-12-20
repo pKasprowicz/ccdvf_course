@@ -38,7 +38,7 @@ The Blueprint page lists these; the check counts scenario questions per exam-gui
 
 ## 3b. Mock-only question set
 
-- [ ] **Finish the mock-only pool.** 1.4.0 added `public/js/data/mock_pool.js` and the mock draws from it first; 1.4.1 brought it to 84 original, mostly artifact-based questions (D1 24, D2 28, D3 4, D4 5, D5 6, D6 7, D7 4, D8 6). Domains 1 and 2 have reached twice their quota. The target is at least 140 (24/28/12/14/16/20/12/14; `tools/check.mjs` prints progress per domain). Still to write: D3 8, D4 9, D5 10, D6 13, D7 8, D8 8 (56 in total). Until a domain reaches its target, a mock repeats that domain's mock-only questions and fills the rest from unit questions, so the score is still an upper bound. Done when a test asserts at least 2x the quota per domain, and the mock stops filling from course questions.
+- [x] **Finish the mock-only pool.** Done in 1.4.2: 140 original questions, twice the quota in every domain, asserted by a test. Follow-up still open: a second-reader review of the 140 (see the review bullet), and facts to check against current docs.
 - [ ] The 84 were written in two passes by one author (me) and have not had a second-reader review of the distractors; options were also hand-adjusted to balance lengths (the correct option is longest or tied in 42% of the first 48 and 22% of the next 36). Their facts come from the course units and general API knowledge; check the cache, hook, MCP and permission ones against the current docs before the exam.
 
 ## 4. Verification debt

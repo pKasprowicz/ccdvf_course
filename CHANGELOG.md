@@ -6,6 +6,15 @@ All notable changes to this course. Versions follow [Semantic Versioning 2.0.0](
 
 See `TODO.md` for planned work.
 
+## [1.4.2] - 2026-12-20
+
+### Added
+- 56 more mock-only questions (D3 8, D4 9, D5 10, D6 13, D7 8, D8 8), mostly with a trace, log, config or table. The pool is now 140 (D1 24, D2 28, D3 12, D4 14, D5 16, D6 20, D7 12, D8 14), twice the per-attempt quota in every domain, so a mock no longer needs course questions to fill any domain.
+- A test that asserts the twice-quota floor for the mock-only pool.
+
+### Notes
+- Written in one pass by one author with no second-reader review. Facts to check against current docs: caching and cache-breakpoint behaviour, batch pricing, tool_choice, MCP resources versus tools, Claude Code hooks, print mode and permission rules.
+
 ## [1.4.1] - 2026-12-20
 
 ### Added
