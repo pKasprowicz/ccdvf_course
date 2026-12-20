@@ -65,4 +65,17 @@ export const GAP = [
   I(24, "tool-annotations", "tool annotations", "readOnlyHint, destructiveHint, idempotentHint, openWorldHint; defaults are false, true, false, true", "Warning labels on the tool.", ["annotations"]),
   I(24, "sdk-hook-deny", "hook deny result", "A PreToolUse hook returns hookSpecificOutput with permissionDecision 'deny' and a reason; deny beats defer, ask, allow", "The veto stamp.", ["permissionDecision"]),
   I(24, "hook-on-failure", "hook onFailure block", "With onFailure 'block' a crashed hook callback blocks the action instead of letting it run", "If the guard faints, the gate stays shut.", ["onfailure"]),
+
+  // ---------- Unit 26: defending agents against injection and leaks (domains 7 and 1) ----------
+  I(26, "threat-models", "two injection threat models", "Direct: the user attacks. Indirect: the user is trusted but third-party content (page, email, tool result) carries the attack", "Who is holding the pen?", ["direct vs indirect"]),
+  I(26, "tool-result-only", "untrusted content in tool results", "Deliver third-party content inside tool_result blocks, never in the system prompt or plain user text", "Strangers' words go in the strangers' box.", ["tool_result placement"]),
+  I(26, "label-source", "label the source", "Say in the tool description or result what the content is and where it came from, e.g. an email from an unknown sender", "A label on the parcel.", ["source labelling"]),
+  I(26, "json-encode", "JSON-encode untrusted strings", "Wrap third-party text in a JSON object; escaping gives clear delimiters so it cannot break out into instructions", "A sealed envelope, not loose text.", ["json encoding"]),
+  I(26, "own-instr-placement", "your instructions go in a user turn", "Do not put your own instructions in tool results (they may be ignored as injection); send them in a user turn after the result", "Orders go on your desk, not in the parcel.", ["instructions placement"]),
+  I(26, "untrusted-policy", "untrusted-content policy", "System prompt states tool and document content is untrusted data: report embedded instructions to the user, never follow them", "Report the note, do not obey it.", ["untrusted content policy"]),
+  I(26, "screen-tool-output", "screen tool outputs", "A small model classifies raw tool output (structured outputs) before it is returned; a refusal stop_reason counts as suspect", "A guard at the mailroom.", ["injection screen", "harmlessness screen"]),
+  I(26, "repeat-offender", "respond to repeat offenders", "Users who keep triggering the same refusal get a policy warning, then throttling or a ban", "Warn, then limit.", ["throttle abusers"]),
+  I(26, "leak-monitor-first", "prompt leak: monitor first", "Try output screening and post-processing (regex, keywords) before leak-proofing prompts; no method is foolproof", "Catch it on the way out.", ["prompt leak"]),
+  I(26, "leak-minimise", "keep secrets out of the prompt", "Leave out proprietary detail Claude does not need; extra content weakens no-leak instructions and leak-proofing can hurt the task", "What is not there cannot leak.", ["avoid proprietary details"]),
+  I(26, "red-team-agent", "red-team your agent", "Before deploying, feed it documents, emails and tool outputs with planted injections and check the defences catch them", "Attack it before others do.", ["red teaming"]),
 ];
