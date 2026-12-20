@@ -6,6 +6,11 @@ All notable changes to this course. Versions follow [Semantic Versioning 2.0.0](
 
 See `TODO.md` for planned work.
 
+## [1.4.1] - 2026-12-20
+
+### Added
+- 36 more mock-only questions, 16 for domain 1 and 20 for domain 2, nearly all with a trace, log, code excerpt or table. The pool is 84 (D1 24, D2 28, D3 4, D4 5, D5 6, D6 7, D7 4, D8 6); domains 1 and 2 now have twice their per-attempt quota. 56 remain (see `TODO.md`).
+
 ## [1.4.0] - 2026-12-20
 
 ### Added
