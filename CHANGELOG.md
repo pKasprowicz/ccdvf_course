@@ -6,6 +6,21 @@ All notable changes to this course. Versions follow [Semantic Versioning 2.0.0](
 
 See `TODO.md` for planned work.
 
+## [1.3.0] - 2026-12-20
+
+### Changed
+- Typed-term questions are gone from practice, checkpoints, tests, review and play. Strong items (box 3 and up) now get a scenario question that uses the item, or a look-alike choice from its confusable set; box 2 mixes pick with look-alike choices; new and weak items keep see and pick. Question form never repeats back to back for an item within a session. Review and unit practice text updated.
+- Unit practice no longer has the third, typed pass, so it is shorter.
+
+### Removed
+- Accepted-answer lists (`alts`) on all 239 items, the typed-answer checker and the hint button, which existed only for typing.
+
+### Added
+- `public/js/forms.js` and `tools/test-forms.mjs` (10 tests), run in CI.
+
+### Notes
+- Saved progress and boxes are unchanged and stay valid. A multiple-choice answer is easier to guess than a typed one, so a correct answer is somewhat weaker evidence than before; see `TODO.md`.
+
 ## [1.2.1] - 2026-12-20
 
 ### Fixed

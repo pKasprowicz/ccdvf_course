@@ -56,8 +56,6 @@ for (const u of UNITS) {
   u.cases.forEach((c) => qcheck(c, "case", true));
   // each unit needs enough distractor candidates
   if (ITEMS.filter((i) => i.unit <= u.n).length < 4 && !u.application) err(`unit ${u.n}: fewer than 4 items available for options`);
-  // typable terms: alts must not be empty strings
-  for (const it of mine) if (it.alts && it.alts.some((a) => !a.trim())) err(`${it.id}: empty alternative`);
 }
 // exam-guide skill coverage: ids must exist, a part with no items must say why, and a part must name items
 {

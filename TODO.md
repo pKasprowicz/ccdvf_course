@@ -31,6 +31,11 @@ The Blueprint page lists these; the check counts scenario questions per exam-gui
   - The real exam has 10 unscored items among the 70; the mock scores all 70.
 - [ ] Show per-domain accuracy on the Progress page so a learner can see which exam domain is weakest, not only which unit.
 
+## 3a. Scenario coverage for review
+
+- [ ] 55 of the 253 items have no scenario question, so at box 3 and above they get look-alike or recognition questions only. Write a scenario for each, or accept it for pure-definition items. List them in the browser console from `ITEMS` against the `uses` lists in the unit files.
+- [ ] A multiple-choice answer is easier to guess than the typed answer it replaced (25% by chance). Consider promoting an item past box 3 only after two correct answers in different forms.
+
 ## 3b. Mock-only question set
 
 - [ ] **Write a separate pool of mock-only questions and stop drawing the mock from unit practice questions.** Today the mock's 195-question pool is the same set learners meet in unit practice, so mock scores overstate readiness (the page says so, but the bias remains). Need at least 140 new scenario questions (2x the 70 per attempt), split by the exam weights: about 24 for domain 1, 28 for 2, 11 for 3, 14 for 4, 17 for 5, 21 for 6, 11 for 7 and 14 for 8. Most should be artifact-based (trace, config, log, usage table), original, with plausible distractors of similar length (the check enforces the length balance). Done when the mock draws only from this pool and `tools/test-mock.mjs` asserts at least twice the quota per domain.

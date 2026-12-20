@@ -7,6 +7,7 @@ import { SKILLS } from "./data/skills.js";
 import { coverage } from "./coverage.js";
 import * as S from "./schedule.js";
 import { VERSION } from "./version.js";
+import { chooseForm } from "./forms.js";
 import { mockPage } from "./mock_ui.js";
 
 /* ---------- helpers ---------- */
@@ -32,20 +33,8 @@ const Ur = (n) => state.units[n] || {}; // read-only: never creates entries
 const touch = () => { state.streak = S.touchStreak(state.streak, now()); save(); };
 const box = (id) => state.items[id]?.box || 0;
 
-/* ---------- typed-answer checking ---------- */
-const norm = (s) => s.toLowerCase().replace(/[`'\u2018\u2019"\u201c\u201d]/g, "").replace(/[\s_\-./,()]+/g, "");
-const typable = (it) => !!it.alts?.length;
-const accepted = (it) => new Set([norm(it.term), ...(it.alts || []).map(norm)]);
-function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
-function checkTyped(it, text) {
-  const t = norm(text), acc = accepted(it);
-  if (acc.has(t)) return { ok: true };
-  for (const a of acc) if (a.length >= 6 && t.length >= 5 && lev(a, t) === 1) return { ok: true, note: `Counted as correct; check the spelling: <b>${esc(it.term)}</b>.` };
-  return { ok: false };
-}
-
 /* ---------- question builders ---------- */
-const MODE = { see: "See \u2192 meaning", pick: "Meaning \u2192 term", type: "Type the term", scenario: "Use it", tell: "Tell them apart", guess: "Guess first" };
+const MODE = { see: "See \u2192 meaning", pick: "Meaning \u2192 term", scenario: "Use it", tell: "Tell them apart", guess: "Guess first" };
 const aidHtml = (it) => `<div class="aid">\ud83d\udca1 ${esc(it.aid)}</div>`;
 
 function distractors(id, pool, n, only, textOf) {
@@ -64,16 +53,6 @@ function itemQ(id, mode, maxUnit, only = null) {
   return {
     key: `${id}:${mode}:${Math.random()}`, ids: [id], mode,
     build() {
-      if (mode === "type") {
-        return {
-          kind: "type", mode, prompt: `<div class="def">${esc(it.def)}</div><div class="ask">Which term is this? Type it.</div>`,
-          hint: `${it.term[0]}\u2026 (${it.term.length} characters)`,
-          check: (t) => checkTyped(it, t),
-          feedback: (r, text) => r.ok
-            ? `<b>Correct.</b> <span class="term">${esc(it.term)}</span>${r.note ? `<div class="note">${r.note}</div>` : ""}${aidHtml(it)}`
-            : `<b>Not quite.</b> The answer is <span class="term">${esc(it.term)}</span>.${text ? `<div class="chosen">You typed \u201c${esc(text)}\u201d.</div>` : ""}${aidHtml(it)}`,
-        };
-      }
       const forward = mode === "see";
       const textOf = (x) => (forward ? x.def : x.term);
       const pool = upTo(maxUnit);
@@ -103,12 +82,25 @@ function caseQ(c, mode = "scenario") {
     },
   };
 }
-const strengthMode = (id) => {
-  const b = box(id), it = byId[id];
-  if (b <= 1) return Math.random() < 0.5 ? "see" : "pick";
-  if (b === 2) return typable(it) && Math.random() < 0.5 ? "type" : "pick";
-  return typable(it) && Math.random() < 0.85 ? "type" : Math.random() < 0.5 ? "pick" : "see";
-};
+// Question form by strength (see forms.js). A scenario is a unit case that uses the item, credited to this item only.
+const casesFor = (id, maxUnit) => UNITS.filter((u) => u.n <= maxUnit).flatMap((u) => u.cases.filter((c) => (c.uses || []).includes(id)));
+const lastForm = {}; // per session in memory only: progress data is unchanged
+function formQ(id, maxUnit, boxOverride = null) {
+  const sets = setsOf[id] || [], cs = casesFor(id, maxUnit);
+  const form = chooseForm({ box: boxOverride ?? box(id), hasScenario: cs.length > 0, hasSet: sets.length > 0, last: lastForm[id] });
+  lastForm[id] = form;
+  if (form === "scenario") {
+    const q = caseQ(cs[Math.floor(Math.random() * cs.length)]);
+    q.ids = [id]; q.key = `${id}:scenario:${Math.random()}`;
+    return q;
+  }
+  if (form === "tell") {
+    const q = itemQ(id, "pick", maxUnit, sets[Math.floor(Math.random() * sets.length)]);
+    q.mode = "tell";
+    return q;
+  }
+  return itemQ(id, form, maxUnit);
+}
 function spread(list) { // no two questions on the same item back to back
   const out = [];
   let rest = shuffle(list);
@@ -148,7 +140,6 @@ function runSession(cfg) {
     if (!alive() || finished) return;
     if (!queue.length) { if (cfg.gen) queue.push(cfg.gen(res)); else return finish(); }
     const q = queue.shift(), m = q.build();
-    q.hinted = false; // a hint spoils only the attempt it was used on; the retry starts clean
     const left = queue.length + 1;
     app.innerHTML = `<div class="hud"><b>${esc(cfg.title)}</b><span>${cfg.gen ? `answered ${res.answered} \u00b7 right first time ${res.correct}` : `${left} to go \u00b7 right first time ${res.correct}/${res.answered}`}</span>${endAt ? `<span id="clock" class="clock"></span>` : ""}<button class="btn small ghost" id="stop">${cfg.gen ? "Finish" : "Quit"}</button></div>
       ${cfg.strip ? `<div class="strip" id="strip">${cfg.strip(res)}</div>` : ""}
@@ -175,19 +166,6 @@ function runSession(cfg) {
       };
       ans.querySelectorAll(".opt").forEach((b) => (b.onclick = () => choose(+b.dataset.i)));
       document.onkeydown = (e) => { if (!alive()) return; if (/^[1-4]$/.test(e.key) && !done) choose(+e.key - 1); else if ((e.key === "Enter" || e.key === " ") && done) { e.preventDefault(); advance(); } };
-    } else {
-      ans.innerHTML = `<form id="f" class="typed"><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type your answer"><button class="btn primary">Check</button><button type="button" class="btn ghost" id="hint">Hint</button></form><div id="hintbox" class="note"></div>`;
-      const inp = document.getElementById("in"); inp.focus();
-      document.getElementById("hint").onclick = () => { q.hinted = true; document.getElementById("hintbox").textContent = "Hint: " + m.hint + ". Using a hint counts as a miss, so the item returns."; inp.focus(); };
-      document.getElementById("f").onsubmit = (e) => {
-        e.preventDefault(); if (done) return;
-        const text = inp.value.trim(); if (!text) return;
-        const r = m.check(text); inp.disabled = true;
-        let html = m.feedback(r, text), ok = r.ok;
-        if (ok && q.hinted) { ok = false; html = `<b>Correct, but you used a hint,</b> so it counts as a miss and will return.<br>${m.feedback(r, text)}`; }
-        settle(ok, html);
-      };
-      document.onkeydown = (e) => { if (!alive()) return; if ((e.key === "Enter") && done) { e.preventDefault(); advance(); } };
     }
   }
   next();
@@ -258,11 +236,10 @@ function unitPage(n, stage) {
   } else if (stage === "practise") {
     const mine = unitItems(n);
     const rec = mine.flatMap((it) => [itemQ(it.id, "see", n), itemQ(it.id, "pick", n)]);
-    const typ = mine.filter(typable).map((it) => itemQ(it.id, "type", n));
-    const old = shuffle(earlier).slice(0, Math.min(6, earlier.length)).map((it) => itemQ(it.id, strengthMode(it.id), n));
-    let qs = [...mix(rec), ...mix(typ)];
+    const old = shuffle(earlier).slice(0, Math.min(6, earlier.length)).map((it) => formQ(it.id, n));
+    let qs = [...mix(rec)];
     old.forEach((q) => qs.splice(Math.floor(Math.random() * (qs.length + 1)), 0, q));
-    show(`<section class="card"><h2>Practise</h2><p>${qs.length} questions, moving from recognition to recall, mixed with items from earlier units. A miss comes back three or four questions later until you get it right. Finishing adds these items to your daily review.</p><button class="btn primary" id="go">Start</button></section>`);
+    show(`<section class="card"><h2>Practise</h2><p>${qs.length} questions, recognising each item in both directions, mixed with items from earlier units. A miss comes back three or four questions later until you get it right. Finishing adds these items to your daily review.</p><button class="btn primary" id="go">Start</button></section>`);
     document.getElementById("go").onclick = () => runSession({ title: `Unit ${n} practice`, questions: qs, finish: (r) => {
       mine.forEach((it) => S.enrol(state.items, it.id, now())); U(n).practised = true; save();
       show(`<section class="card"><h2>Practice done</h2><p>Right first time: <b>${r.correct}/${r.answered}</b> (${pct(r.correct, r.answered)}%). ${mine.length} items were added to your daily review, due tomorrow.</p><p class="row"><a class="btn primary" href="${nextStage("practise")}">Next stage</a></p></section>`);
@@ -283,7 +260,7 @@ function unitPage(n, stage) {
       const mine = shuffle(unitItems(n)), old = shuffle(earlier);
       const pick = [...mine.slice(0, 6), ...old.slice(0, 4)];
       while (pick.length < 10) pick.push(mine[pick.length % mine.length]);
-      const qs = pick.map((it, i) => itemQ(it.id, i % 2 === 0 && typable(it) ? "type" : i % 3 === 0 ? "see" : "pick", n));
+      const qs = pick.map((it, i) => formQ(it.id, n, i % 2 === 0 ? 4 : 1));
       runSession({ title: `Unit ${n} checkpoint`, questions: spread(qs), noRetry: true, noFeedback: true, finish: (r) => {
         const pass = r.correct >= 9; if (pass) U(n).done = true; U(n).best = Math.max(U(n).best || 0, r.correct); save();
         show(`<section class="card"><h2>${pass ? "Unit complete \u2713" : "Not yet"}</h2><p>You got <b>${r.correct}/10</b> right first time (need 9). ${pass ? "" : "Review the weak items below, then try again."}</p>${missedList(r)}<p class="row"><a class="btn primary" href="${pass ? nextStage("check") : `#/unit/${n}/meet`}">${pass ? "Next stage" : "Re-read the unit"}</a>${r.missedIds.size ? `<button class="btn" id="addm">Add misses to daily review</button>` : ""}</p></section>`);
@@ -297,7 +274,7 @@ function unitPage(n, stage) {
       const gen = (r) => {
         const w = pool.map((it) => (1 + 4 * (1 - box(it.id) / 6)) * (r.tally[it.id]?.wrong ? 3 : 1) * (r.tally[it.id]?.right && !r.tally[it.id]?.wrong ? 0.4 : 1));
         let x = Math.random() * w.reduce((a, b) => a + b, 0), k = 0; while (k < pool.length - 1 && (x -= w[k]) > 0) k++;
-        const it = pool[k]; return itemQ(it.id, strengthMode(it.id), u.application ? MAXU : n);
+        const it = pool[k]; return formQ(it.id, u.application ? MAXU : n);
       };
       const strip = (r) => pool.map((it) => { const t = r.tally[it.id]; const c = t ? (t.wrong ? "bad" : "good") : "b" + box(it.id); return `<i class="chip ${c}" title="${esc(it.term)}"></i>`; }).join("");
       runSession({ title: speed ? "Speed round" : "Play", questions: [gen({ tally: {} })], gen, strip, seconds: speed ? 60 : 0, fast: speed, noRetry: speed, finish: (r) => show(`<section class="card"><h2>${speed ? "Time!" : "Nice session"}</h2><p>Answered ${r.answered}, right first time <b>${r.correct}</b> (${pct(r.correct, r.answered)}%).</p>${missedList(r)}<p class="row"><a class="btn primary" href="#/unit/${n}/play">Play again</a></p></section>`) });
@@ -322,18 +299,12 @@ function reviewPage() {
   const go1 = document.getElementById("go"); if (go1) go1.onclick = () => startReviewRound();
   document.getElementById("extra").onclick = () => {
     const ids = Object.keys(state.items).filter((id) => VALID.has(id)).sort((a, b) => state.items[a].box - state.items[b].box || state.items[b].wrong - state.items[a].wrong).slice(0, 15);
-    runSession({ title: "Extra practice", questions: spread(ids.map((id) => itemQ(id, strengthMode(id), MAXU))), finish: (r) => (app.innerHTML = `<section class="card"><h2>Extra practice done</h2><p>Right first time: <b>${r.correct}/${r.answered}</b>. Your schedule was not changed.</p><a class="btn primary" href="#/review">Back</a></section>`) });
+    runSession({ title: "Extra practice", questions: spread(ids.map((id) => formQ(id, MAXU))), finish: (r) => (app.innerHTML = `<section class="card"><h2>Extra practice done</h2><p>Right first time: <b>${r.correct}/${r.answered}</b>. Your schedule was not changed.</p><a class="btn primary" href="#/review">Back</a></section>`) });
   };
-}
-function reviewMode(id) {
-  const b = box(id), it = byId[id];
-  if (b <= 1) return Math.random() < 0.5 ? "see" : "pick";
-  if (b === 2) return typable(it) && Math.random() < 0.5 ? "type" : "pick";
-  return typable(it) && Math.random() < 0.9 ? "type" : "pick";
 }
 function startReviewRound() {
   const ids = S.dueIds(state.items, VALID, now()).slice(0, S.SESSION_CAP);
-  const qs = ids.map((id) => itemQ(id, reviewMode(id), MAXU));
+  const qs = ids.map((id) => formQ(id, MAXU));
   runSession({
     title: "Daily review", questions: spread(qs),
     onAnswer(q, ok, first) { const id = q.ids[0]; if (first) S.reviewFirst(state.items, id, ok, now()); else S.reviewRetry(state.items, id, ok, now()); save(); },
@@ -350,7 +321,7 @@ const TESTS = [{ id: "A", title: "Level A: units 1-4 (API fundamentals)", units:
 function testsPage(id) {
   const t = TESTS.find((x) => x.id === id);
   if (t) return startTest(t);
-  app.innerHTML = `<h1>Tests</h1><p>Tests hold no lessons. They mix recognition, recall and short scenarios across units, give no feedback while you answer, and end in a per-item report that sends you back to the right unit.</p><div class="units">${TESTS.map((t) => { const r = state.tests[t.id]; return `<a class="unit" href="#/tests/${t.id}"><span class="num">${t.id === "FINAL" ? "\u2605" : t.id}</span><span><b>${esc(t.title)}</b><small>${r ? `last: ${r.score}/${r.total} on ${new Date(r.date).toLocaleDateString("en-GB")}` : "not taken"}</small></span></a>`; }).join("")}</div>`;
+  app.innerHTML = `<h1>Tests</h1><p>Tests hold no lessons. They mix recognition, look-alike choices and short scenarios across units, give no feedback while you answer, and end in a per-item report that sends you back to the right unit.</p><div class="units">${TESTS.map((t) => { const r = state.tests[t.id]; return `<a class="unit" href="#/tests/${t.id}"><span class="num">${t.id === "FINAL" ? "\u2605" : t.id}</span><span><b>${esc(t.title)}</b><small>${r ? `last: ${r.score}/${r.total} on ${new Date(r.date).toLocaleDateString("en-GB")}` : "not taken"}</small></span></a>`; }).join("")}</div>`;
 }
 function startTest(t) {
   const items = ITEMS.filter((i) => i.unit >= t.units[0] && i.unit <= t.units[1]);
@@ -358,7 +329,7 @@ function startTest(t) {
   const nCase = Math.round(t.n * 0.3), nItem = t.n - nCase;
   const picked = shuffle(items).slice(0, nItem);
   while (picked.length < nItem) picked.push(shuffle(items)[0]);
-  const qs = [...picked.map((it, i) => itemQ(it.id, i % 2 === 0 && typable(it) ? "type" : i % 4 === 1 ? "see" : "pick", t.units[1])), ...shuffle(cases).slice(0, nCase).map(({ c, n }) => Object.assign(caseQ(c), { unitN: n, text: c.q }))];
+  const qs = [...picked.map((it, i) => formQ(it.id, t.units[1], i % 2 === 0 ? 2 : 1)), ...shuffle(cases).slice(0, nCase).map(({ c, n }) => Object.assign(caseQ(c), { unitN: n, text: c.q }))];
   runSession({ title: t.title.split(":")[0], questions: spread(qs), noRetry: true, noFeedback: true, finish(r) {
     const total = r.answered, caseMiss = r.misses.filter((q) => q.unitN);
     state.tests[t.id] = { date: now(), score: r.correct, total, missed: [...r.missedIds] }; save();
@@ -427,11 +398,11 @@ function methodPage() {
   <tr><td>Successive relearning</td><td>Recall to a criterion, then relearn at widely spaced intervals (Rawson &amp; Dunlosky 2011)</td><td>A miss returns in the same session and again later</td></tr>
   <tr><td>Interleaving</td><td>Shuffled practice beat blocked practice on a later test (Rohrer &amp; Taylor 2007)</td><td>Earlier items mixed into every practice; tell-apart drills</td></tr>
   <tr><td>Pretesting</td><td>Unsuccessful retrieval attempts before study improved later test performance (Richland et al. 2009)</td><td>Each unit opens with a guess-first quiz</td></tr>
-  <tr><td>Desirable difficulty</td><td>Conditions that make practice feel harder, such as spacing, testing, interleaving and varied practice, can improve long-term retention: Bjork called them “desirable difficulties” (Bjork 1994)</td><td>Recognition for weak items, typing for strong ones</td></tr>
+  <tr><td>Desirable difficulty</td><td>Conditions that make practice feel harder, such as spacing, testing, interleaving and varied practice, can improve long-term retention: Bjork called them “desirable difficulties” (Bjork 1994)</td><td>Recognition for weak items; look-alike choices and scenarios for strong ones</td></tr>
   <tr><td>Feedback</td><td>Feedback helps or hurts depending on its type and how it is given (Hattie &amp; Timperley 2007)</td><td>Answer, memory aid, and what your wrong choice actually was</td></tr>
   <tr><td>Cognitive load</td><td>Problem solving can use up the capacity needed to learn, so keep the load low (Sweller 1988)</td><td>5 to 11 new items per unit; only taught items in exercises</td></tr>
   <tr><td>Sleep</td><td>Memory consolidates during sleep (Walker &amp; Stickgold 2004)</td><td>One unit a day; review next morning before new material</td></tr></table>
-  <section class="card"><h2>How to study</h2><ol><li>One unit per day: guess, meet, practise, tell apart, use, checkpoint (15 to 30 minutes).</li><li>Next morning, do the daily review first, then the next unit.</li><li>Use Play and the tests after a few units, not before.</li></ol><p class="note">The 1, 2, 4, 8, 16, 32-day intervals are this course's own design choice, not a figure from a paper. Claims in the middle column were checked against abstracts (Crossref) or machine summaries (Semantic Scholar), not full texts; the Bjork (1994) chapter is paywalled and was not read: the term and examples above come from the Bjork lab's own web page (secondary). Choosing recognition for weak items and typing for strong ones is this course's design, not a claim from that chapter.</p><p class="note">Learning styles are left out on purpose: matching teaching to a preferred style has no good evidence of benefit (Pashler et al. 2008).</p></section>
+  <section class="card"><h2>How to study</h2><ol><li>One unit per day: guess, meet, practise, tell apart, use, checkpoint (15 to 30 minutes).</li><li>Next morning, do the daily review first, then the next unit.</li><li>Use Play and the tests after a few units, not before.</li></ol><p class="note">The 1, 2, 4, 8, 16, 32-day intervals are this course's own design choice, not a figure from a paper. Claims in the middle column were checked against abstracts (Crossref) or machine summaries (Semantic Scholar), not full texts; the Bjork (1994) chapter is paywalled and was not read: the term and examples above come from the Bjork lab's own web page (secondary). Choosing recognition for weak items and look-alike choices and scenarios for strong ones is this course's design, not a claim from that chapter. Typing a term from its definition was dropped in 1.3.0: the exam asks you to choose between options in a situation, and a typed miss cannot tell a typo from a gap.</p><p class="note">Learning styles are left out on purpose: matching teaching to a preferred style has no good evidence of benefit (Pashler et al. 2008).</p></section>
   <section class="card"><h2>References</h2><p class="note">All 11 entries were checked against Crossref on 2026-12-20 (authors, title, journal, volume, pages, year, DOI). Only bibliographic details were checked: the claims drawn from each paper were not re-read.</p><ul class="refs"><li>Bjork (1994). Memory and metamemory considerations in the training of human beings. In <i>Metacognition</i> (MIT Press), pp. 185-206. doi:10.7551/mitpress/4561.003.0011</li><li>Cepeda et al. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. <i>Psychological Bulletin</i> 132(3), 354-380. doi:10.1037/0033-2909.132.3.354</li><li>Dunlosky, Rawson, Marsh, Nathan &amp; Willingham (2013). Improving students' learning with effective learning techniques: Promising directions from cognitive and educational psychology. <i>Psychological Science in the Public Interest</i> 14(1), 4-58. doi:10.1177/1529100612453266 (verified 2026-12-20 against Crossref, OpenAlex and Semantic Scholar; the abstract rates practice testing and distributed practice high; elaborative interrogation, self-explanation and interleaved practice moderate; summarization, highlighting, keyword mnemonic, imagery and rereading low. The full text was not accessible.)</li><li>Hattie &amp; Timperley (2007). The power of feedback. <i>Review of Educational Research</i> 77(1), 81-112. doi:10.3102/003465430298487</li><li>Pashler et al. (2008). Learning styles: Concepts and evidence. <i>Psychological Science in the Public Interest</i> 9(3), 105-119. doi:10.1111/j.1539-6053.2009.01038.x</li><li>Rawson &amp; Dunlosky (2011). Optimizing schedules of retrieval practice for durable and efficient learning: How much is enough? <i>J. Exp. Psychology: General</i> 140(3), 283-302. doi:10.1037/a0023956</li><li>Richland, Kornell &amp; Kao (2009). The pretesting effect: Do unsuccessful retrieval attempts enhance learning? <i>J. Exp. Psychology: Applied</i> 15(3), 243-257. doi:10.1037/a0016496</li><li>Roediger &amp; Karpicke (2006). Test-enhanced learning. <i>Psychological Science</i> 17(3), 249-255. doi:10.1111/j.1467-9280.2006.01693.x</li><li>Rohrer &amp; Taylor (2007). The shuffling of mathematics problems improves learning. <i>Instructional Science</i> 35(6), 481-498. doi:10.1007/s11251-007-9015-8</li><li>Sweller (1988). Cognitive load during problem solving: Effects on learning. <i>Cognitive Science</i> 12(2), 257-285. doi:10.1207/s15516709cog1202_4</li><li>Walker &amp; Stickgold (2004). Sleep-dependent learning and memory consolidation. <i>Neuron</i> 44(1), 121-133. doi:10.1016/j.neuron.2004.08.031</li></ul></section>`;
 }
 function sourcesPage() {
