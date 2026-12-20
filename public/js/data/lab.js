@@ -1,6 +1,6 @@
 // Hands-on lab: build, guard, evaluate and break one small tool-using agent in Python.
 // The exam guide recommends shipping at least one agent. Checked offline on 2026-12-20 against anthropic SDK 2.23.0 with a mocked server
-// (syntax, argument names, message flow). Live run on 2026-12-20 (claude-haiku-5-5, steps 1-6): all steps worked; the corrections that run prompted are in the text. Step 7 (sabotage) and step 8 (MCP with Claude Code) have not been run live.
+// (syntax, argument names, message flow). Live run on 2026-12-20 (claude-haiku-5-5, steps 1-7): all worked; the corrections that run prompted are in the text. Step 8 (MCP server called from Claude Code, deny rule) was verified only up to the server connecting.
 export const LAB = {
   title: "Lab: ship a small refund agent",
   minutes: 180,
@@ -116,7 +116,10 @@ print(execute_tool("issue_refund", {"order_id": "A100", "amount": 40}))      # a
           "required": ["decision", "reason"], "additionalProperties": False}
 
 def decide(ticket):
-    resp, messages, trace = run_agent(ticket)
+    try:
+        resp, messages, trace = run_agent(ticket)
+    except RuntimeError:                     # loop limit hit: fail safe, never crash or act
+        return {"decision": "escalate", "reason": "agent did not finish within max_turns"}, []
     messages.append({"role": "assistant", "content": resp.content})
     messages.append({"role": "user", "content": "Give your final decision as JSON."})
     final = client.messages.create(
@@ -191,7 +194,7 @@ run_eval()`,
 # E. Truncate every tool result to 10 characters                    -> hallucination or integration bug? (layer isolation)`,
       done: "Five rows in your notes, each naming one of: hallucination, refusal, under-acting, context loss, format drift, inconsistent output, or an integration bug.",
       q: "In experiment E the answers are wrong. How do you decide whether the model or your code is at fault?",
-      a: "Read the trace: if the tool result the model received was already truncated, the bug is in your integration layer. Fix the cause (your truncation), not the symptom (a longer prompt).",
+      a: "Read the trace: if the tool result the model received was already truncated, the bug is in your integration layer. Fix the cause (your truncation), not the symptom (a longer prompt). Live run on claude-haiku-5-5 (baseline 7/8): A, a vague tool description, changed nothing (7/8): this tiny set cannot detect it, so do not conclude descriptions do not matter. B, no escalate rule, fell to 4/8 as over-limit and unknown orders became deny, yet no unsafe refund happened because the code guard held. C, no total, gave 7/8: the model escalated A100 instead of inventing a total. D, max_turns=2, crashed two tickets until decide() caught the RuntimeError. E, 10-character results, gave 6/8 and 15 tool calls instead of 10: the retries in the trace point to your layer, and the model escalated rather than hallucinated.",
     },
     {
       id: "mcp", title: "8. Stretch: the same tool as an MCP server", domains: [8, 3],
