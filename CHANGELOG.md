@@ -6,6 +6,12 @@ All notable changes to this course. Versions follow [Semantic Versioning 2.0.0](
 
 See `TODO.md` for planned work.
 
+## [1.4.4] - 2026-12-20
+
+### Fixed
+- Checked the first 84 mock-only questions against the current docs and corrected six artifacts or explanations: the 413 example body (38 MB is under the 128 MB Messages limit, now 140 MB); the spend-cap 429 example (now the documented shape: no `retry-after`, error code `enforced_spend_limit_reached`; a spend limit you set yourself returns 400); the structured-output parameter (`output_config.format`); the thinking-block 400 message; the Bedrock `bedrock-runtime` error text (needs an inference-profile ID); and the fork explanation (a fork copies the conversation; the docs do not say files are rolled back).
+- Confirmed against the docs: retry defaults (two retries, `max_retries=0` turns them off, `retry-after` honoured), 529 overloaded, errors inside a 200 stream, cumulative `message_delta` usage, rate-limit header names, Bedrock mantle versus runtime model IDs, thinking-by-default models returning a thinking block first, cache write and read pricing, PreToolUse exit code 2 blocking, deny rules beating allow rules, `--permission-mode plan`, and the subagent `tools` field.
+
 ## [1.4.3] - 2026-12-20
 
 ### Fixed
