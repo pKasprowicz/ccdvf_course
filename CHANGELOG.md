@@ -6,6 +6,14 @@ All notable changes to this course. Versions follow [Semantic Versioning 2.0.0](
 
 See `TODO.md` for planned work.
 
+## [1.0.1] - 2026-12-20
+
+### Fixed
+- Answer-length tell: in 144 of 178 multiple-choice questions (81%) the correct option was the longest or tied, so a learner could score well by picking the longest option. Rewrote the distractors of about 140 questions to be plausible mistakes of similar length. The correct option is now the longest or tied in 53 (30%; chance is 25%). Wording of some correct options was shortened; no facts changed.
+
+### Added
+- Content check: fails if the correct option is the longest in more than 40% of questions, or if a question has duplicate options.
+
 ## [1.0.0] - 2026-12-20
 
 First versioned release. Everything before it was built and pushed on the same day (see `git log`), so there are no earlier versions.

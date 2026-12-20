@@ -2,10 +2,12 @@
 
 Open work, most important first. Each entry says why it matters and how to tell it is done. State as of version 1.0.0 (2026-12-20). Finished work belongs in `CHANGELOG.md`.
 
-## 1. Fix first: the questions have a tell
+## 1. Question quality
 
-- [ ] **The correct option is the longest (or tied for longest) in 106 of 122 scenario questions.** Options are shuffled when shown, so position is not a cue, but length is: a learner can score well by picking the longest option, and that skill does not transfer to the exam. Rewrite distractors so lengths are balanced, then add a check to `tools/check.mjs` that fails when the correct option is the longest in more than about 40% of questions. Done when the check passes and the share is near chance.
-- [ ] Make distractors plausible. Some wrong options are one-word or obviously off (for example "In usage", "In a stop_sequence"). Each should be a mistake a real developer would make, and its "why" should name that mistake.
+- [x] Answer-length tell fixed in 1.0.1: the correct option is now the longest or tied in 53 of 178 multiple-choice questions (30%, chance is 25%), down from 144 (81%). `tools/check.mjs` fails above 40%.
+- [ ] Review the rewritten distractors with a second reader. They were written to be plausible mistakes of similar length, but I wrote and checked them alone, so one may be arguably correct. Each question's "why" should name the mistake.
+- [ ] Some questions are still recall of one term with very short options (for example command names). Length does not give those away, but they test recognition, not application.
+- [ ] Answer position in the source is skewed (correct is option 2 in most questions). The app shuffles options when it shows them, so learners do not see it; rebalance the source anyway if the display code ever changes.
 
 ## 2. Close the gaps the coverage map shows
 

@@ -83,6 +83,15 @@ for (const u of UNITS) {
     if (!top || top[1] !== VERSION) err(`CHANGELOG.md newest entry is ${top ? top[1] : "missing"}, expected ${VERSION}`);
   }
 }
+// answer-length tell: if the correct option is usually the longest, learners can pass by picking it (chance is 25%)
+{
+  const qs = UNITS.flatMap((u) => [...u.guess, ...u.cases]);
+  const longest = qs.filter((c) => c.o[c.a].length >= Math.max(...c.o.filter((_, i) => i !== c.a).map((o) => o.length))).length;
+  const share = longest / qs.length;
+  console.log(`answer length: the correct option is the longest or tied in ${longest} of ${qs.length} questions (${Math.round(share * 100)}%; chance is 25%)`);
+  if (share > 0.4) err(`correct option is the longest in ${Math.round(share * 100)}% of questions (limit 40%): lengthen or rewrite the distractors`);
+  for (const c of qs) if (new Set(c.o.map((o) => o.trim().toLowerCase())).size !== c.o.length) err(`question "${c.q.slice(0, 50)}": duplicate options`);
+}
 // sources
 for (const [k, s] of Object.entries(SOURCES)) {
   if (!/^https:\/\//.test(s.url)) err(`source ${k}: bad url`);
