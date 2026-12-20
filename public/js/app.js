@@ -3,6 +3,8 @@ import { UNITS, unit } from "./data/units.js";
 import { SOURCES } from "./data/sources.js";
 import { BLUEPRINT } from "./data/blueprint.js";
 import { LAB } from "./data/lab.js";
+import { SKILLS } from "./data/skills.js";
+import { coverage } from "./coverage.js";
 import * as S from "./schedule.js";
 
 /* ---------- helpers ---------- */
@@ -393,10 +395,23 @@ function labPage() {
 }
 
 /* ---------- blueprint ---------- */
+function coverageHtml() {
+  const cov = coverage(SKILLS, ITEMS, UNITS);
+  const all = cov.flatMap((s) => s.parts.map((p) => ({ ...p, skill: s.skill, d: s.d })));
+  const n = (st) => all.filter((p) => p.status === st).length;
+  const label = { ok: "covered", thin: "thin: 1 scenario", untested: "taught, no scenario", gap: "not taught" };
+  const row = (p) => `<tr><td>D${p.d} ${esc(p.skill)}<br><small>${esc(p.label)}</small></td><td>${esc(label[p.status] || p.status)}</td><td>${p.items.length}</td><td>${p.cases}</td><td>${p.units.map((u) => `<a href="#/unit/${u}/meet">${u}</a>`).join(", ") || "-"}${p.gap ? `<br><small>${esc(p.gap)}</small>` : ""}</td></tr>`;
+  const weak = all.filter((p) => p.status !== "ok");
+  return `<section class="card"><h2>Skill-by-skill coverage</h2><p>The guide names ${cov.length} skills; split into the parts its descriptions list, that is ${all.length} parts. <b>${n("ok")}</b> are taught and tested by two or more scenario questions, <b>${n("thin")}</b> by one, <b>${n("untested")}</b> are taught but no scenario question uses them, and <b>${n("gap")}</b> are not taught. Scenario questions are the "Use them" cases and the Real-cases unit; recall and tell-apart drills are not counted here.</p>
+  <h3>Parts to treat with care</h3><table class="t wide"><tr><th>Skill and part</th><th>Status</th><th>Items</th><th>Scenarios</th><th>Units</th></tr>${weak.map(row).join("")}</table>
+  <details><summary>All ${all.length} parts</summary><table class="t wide"><tr><th>Skill and part</th><th>Status</th><th>Items</th><th>Scenarios</th><th>Units</th></tr>${all.map(row).join("")}</table></details></section>`;
+}
+
 function blueprintPage() {
   const done = (n) => !!Ur(n).done;
   app.innerHTML = `<h1>Exam blueprint map</h1><p>Source: Claude Certified Developer \u2013 Foundations Exam Guide v1.1, effective 2026-12-07 (<a href="${SOURCES.examguide.url}" target="_blank" rel="noopener">certification page</a>). 70 items (60 scored, 10 unscored), 120 minutes, scaled pass mark 720 of 1000, scenario-based multiple choice. Weights are approximate shares of scored items.</p>
   <table class="t wide"><tr><th>Domain</th><th>Weight</th><th>Skills measured</th><th>Units</th><th>Honest gap</th></tr>${BLUEPRINT.map((d) => `<tr><td><b>${d.n}. ${esc(d.title)}</b></td><td>${d.weight}%</td><td>${esc(d.skills)}</td><td>${d.units.map((n) => `<a href="#/unit/${n}/meet">${n}${done(n) ? " \u2713" : ""}</a>`).join(", ")}</td><td>${esc(d.gap)}</td></tr>`).join("")}</table>
+  ${coverageHtml()}
   <section class="card"><h2>What the guide says to do</h2><ul><li>Self-assess against each objective in the blueprint.</li><li>Read the official docs for the Messages API, Claude Agent SDK, Managed Agents, Claude Code and MCP.</li><li>Build and ship at least one tool-using agent (<a href="#/lab">the hands-on lab</a> walks you through one) or workflow with custom tools or an MCP server, structured outputs, prompt caching, an evaluation against a golden set and deterministic guardrails.</li><li>Practise the sample questions in section 7 of the guide.</li></ul><p class="note">Exam content is confidential: this course contains no exam questions; all scenarios here are original.</p></section>`;
 }
 

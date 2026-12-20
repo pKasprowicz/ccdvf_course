@@ -11,6 +11,8 @@ const nums = new Set(UNITS.map((u) => u.n));
 
 // lab
 import { LAB } from "../public/js/data/lab.js";
+import { SKILLS } from "../public/js/data/skills.js";
+import { coverage } from "../public/js/coverage.js";
 {
   const ids = new Set();
   for (const s of LAB.steps) {
@@ -55,6 +57,18 @@ for (const u of UNITS) {
   if (ITEMS.filter((i) => i.unit <= u.n).length < 4 && !u.application) err(`unit ${u.n}: fewer than 4 items available for options`);
   // typable terms: alts must not be empty strings
   for (const it of mine) if (it.alts && it.alts.some((a) => !a.trim())) err(`${it.id}: empty alternative`);
+}
+// exam-guide skill coverage: ids must exist, a part with no items must say why, and a part must name items
+{
+  const cov = coverage(SKILLS, ITEMS, UNITS);
+  const count = {};
+  for (const s of cov) for (const p of s.parts) {
+    count[p.status] = (count[p.status] || 0) + 1;
+    if (p.missing.length) err(`skills: "${s.skill} / ${p.label}" names unknown items ${p.missing.join(", ")}`);
+    if (p.status === "empty") err(`skills: "${s.skill} / ${p.label}" has no items and no gap note`);
+    if (p.gap && p.items.length) err(`skills: "${s.skill} / ${p.label}" is marked a gap but lists items`);
+  }
+  console.log("skill coverage by part:", JSON.stringify(count));
 }
 // sources
 for (const [k, s] of Object.entries(SOURCES)) {
