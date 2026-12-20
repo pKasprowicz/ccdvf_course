@@ -1,6 +1,6 @@
 // Hands-on lab: build, guard, evaluate and break one small tool-using agent in Python.
 // The exam guide recommends shipping at least one agent. Checked offline on 2026-12-20 against anthropic SDK 2.23.0 with a mocked server
-// (syntax, argument names, message flow). Live run on 2026-12-20 (claude-haiku-5-5, steps 1-7): all worked; the corrections that run prompted are in the text. Step 8 (MCP server called from Claude Code, deny rule) was verified only up to the server connecting.
+// (syntax, argument names, message flow). Live run on 2026-12-20 (claude-haiku-5-5, steps 1-7; step 8 with Claude Code): all worked; the corrections those runs prompted are in the text.
 export const LAB = {
   title: "Lab: ship a small refund agent",
   minutes: 180,

@@ -28,4 +28,4 @@ Both files also run in a browser console (`await import('/tools/check.mjs')` fro
 
 ## Hands-on lab
 
-`#/lab` is an 8-step build-and-break exercise (a small refund agent in Python). Its code was checked offline against `anthropic` 2.23.0 with a mocked server, and the MCP server against `mcp` 1.30 and 2.4 (see the header of `public/js/data/lab.js`). Steps 1 to 7 were also run live against `claude-haiku-5-5` on 2026-12-20 and all worked; step 8 (MCP with Claude Code) was verified only up to the server connecting, because the call needs a valid Claude Code login.
+`#/lab` is an 8-step build-and-break exercise (a small refund agent in Python). Its code was checked offline against `anthropic` 2.23.0 with a mocked server, and the MCP server against `mcp` 1.30 and 2.4 (see the header of `public/js/data/lab.js`). All eight steps were also run live on 2026-12-20 (steps 1 to 7 against `claude-haiku-5-5`, step 8 through Claude Code) and worked as written. Model behaviour can differ on other models or later dates.
