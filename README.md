@@ -26,7 +26,7 @@ Both files also run in a browser console (`await import('/tools/check.mjs')` fro
 
 ## Editing content
 - Items: `public/js/data/items.js`. Units, lessons, questions: `public/js/data/units.js`. Sources and their verification status: `public/js/data/sources.js`.
-- Scenario questions must list `uses: [item ids]`; the check fails if a unit uses an item taught later.
+- Scenario questions must list `uses: [item ids]`; the check fails if a unit uses an item taught later. A question may carry a sixth argument, `art`, a string shown as a preformatted trace, config or log above the options.
 - Facts that change (models, prices, defaults, spec revisions) are dated 2026-12-20. Re-verify against the sources page before relying on them.
 
 ## Hands-on lab

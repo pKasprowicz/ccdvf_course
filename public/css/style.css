@@ -54,3 +54,4 @@ pre{background:var(--code);padding:12px 14px;border-radius:10px;overflow:auto;li
 textarea{width:100%;font:.8rem ui-monospace,monospace;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px}
 .srcs ul{padding-left:20px}
 @media (max-width:600px){body{font-size:16px}.t{display:block;overflow-x:auto}}
+.art{font-size:.82rem;white-space:pre;margin:10px 0 4px;max-width:100%}

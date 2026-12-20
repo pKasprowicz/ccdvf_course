@@ -96,7 +96,7 @@ function caseQ(c, mode = "scenario") {
     build() {
       const idx = shuffle(c.o.map((_, i) => i));
       return {
-        kind: "mcq", mode, prompt: `<div class="def">${esc(c.q)}</div>`, options: idx.map((i) => c.o[i]), correct: idx.indexOf(c.a),
+        kind: "mcq", mode, prompt: `<div class="def">${esc(c.q)}</div>${c.art ? `<pre class="art">${esc(c.art)}</pre>` : ""}`, options: idx.map((i) => c.o[i]), correct: idx.indexOf(c.a),
         feedback: (i) => (i === idx.indexOf(c.a) ? `<b>Correct.</b> ${esc(c.why)}` : `<b>Not quite.</b> ${esc(c.why)}<div class="chosen">You chose \u201c${esc(c.o[idx[i]])}\u201d.</div>`),
       };
     },

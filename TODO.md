@@ -14,19 +14,17 @@ Open work, most important first. Each entry says why it matters and how to tell 
 The Blueprint page lists these; the check counts scenario questions per exam-guide part.
 
 - [ ] **Two parts are not taught at all.** (a) How Claude interprets instructions on different surfaces (D2). (b) Plugin dependencies (D2). Find primary documentation first; if none exists, keep the gap note rather than invent content.
-- [ ] **23 parts have only one scenario question.** Add a second, original scenario to each:
-  - D1: agent definitions.
-  - D2: vision; settings.json; model version pinning; prompt versioning; plugins; CI integration.
-  - D3: surfaces; settings.json and permission modes; headless and streaming modes.
-  - D4: LLM-as-judge calibrated against human labels; behavioural checks.
-  - D6: instruction clarity; system vs user placement; zero-, single- and multi-shot examples; input sanitisation; citing sources.
-  - D7: guardrail layering; server-side proxying; environment separation.
-  - D8: execution side and approval pattern; transport choice and authentication; built-in vs custom tools vs Skills vs MCP.
+- [ ] **8 parts have only one scenario question** (down from 23 in 1.1.0). Add a second, original scenario to each:
+  - D2: plugins.
+  - D3: surfaces.
+  - D4: behavioural checks.
+  - D6: instruction clarity; system vs user placement; zero-, single- and multi-shot examples; input sanitisation.
+  - D7: server-side proxying.
 - [ ] Re-check the skill-to-item mapping in `public/js/data/skills.js`. It is one reader's judgement; a second reader would likely move a few parts.
 
 ## 3. Make practice resemble the exam
 
-- [ ] **Add artifact-based scenarios.** The exam guide asks learners to analyse traces, configuration files, error output and failing code. The median question stem here is 97 characters and only 6 of 122 contain anything like code or a log. Write scenarios that show a short trace, a `settings.json`, a request body or a stack trace, and ask for the defect.
+- [x] Artifact-based scenarios added in 1.1.0: 17 questions show a trace, config file, request body, error log, usage table or code excerpt (the `art` field). Add more: the exam guide describes this style as its core, and 17 of 139 scenario questions is still a small share. Missing kinds: a longer multi-turn trace (20+ lines), a `.mcp.json`, a hook configuration, a prompt with a regression table, an Agent SDK loop with a result message.
 - [ ] **Add a full-length mock.** The exam is 70 questions in 120 minutes. The final test has 40 questions. Add a 70-question timed test drawn across domains in proportion to the exam weights, with a per-domain score report.
 - [ ] Show per-domain accuracy on the Progress page so a learner can see which exam domain is weakest, not only which unit.
 

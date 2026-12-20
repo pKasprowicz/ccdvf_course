@@ -6,6 +6,12 @@ All notable changes to this course. Versions follow [Semantic Versioning 2.0.0](
 
 See `TODO.md` for planned work.
 
+## [1.1.0] - 2026-12-20
+
+### Added
+- Artifact-based scenario questions: a question can carry an `art` block (shown as preformatted text) with a trace, config, request body, error log, usage table or code excerpt. 17 new questions, written to the exam guide's description of analysing traces, configuration artifacts, error output and failing code. They cover agent loops, integration-layer vs model faults, judge calibration, mid-stream errors, model and prompt change control, citations, guardrail layers, environment key separation, approval gates, MCP authentication, capability mechanism choice, cost buckets, agent definitions, image formats, CLAUDE.md layering, permission rules and headless CI.
+- Skill coverage improves from 68 to 83 of 93 parts with two or more scenarios (thin parts 23 to 8; 2 parts still not taught).
+
 ## [1.0.1] - 2026-12-20
 
 ### Fixed
