@@ -64,6 +64,9 @@ export const SOURCES = {
   writingtools: S("Anthropic: Writing tools for agents (Sep 2025)", "https://www.anthropic.com/engineering/writing-tools-for-agents", "summary"),
   structtrouble: S("Claude docs: Troubleshooting structured outputs", P + "build-with-claude/structured-outputs/troubleshooting", "read"),
   paralleluse: S("Claude docs: Parallel tool use", P + "agents-and-tools/tool-use/parallel-tool-use", "read"),
+  costintel: S("Claude docs: Optimizing for cost and intelligence", P + "about-claude/models/optimizing-for-cost-and-intelligence", "summary"),
+  choosemodel: S("Claude docs: Choosing the right model", P + "about-claude/models/choosing-a-model", "read"),
+  latency: S("Claude docs: Reducing latency", P + "test-and-evaluate/strengthen-guardrails/reduce-latency", "read"),
   // Learning-science sources (full references in the method page)
   dunlosky: S("Dunlosky et al. (2013), Psychological Science in the Public Interest 14(1) (abstract and metadata only)", "https://doi.org/10.1177/1529100612453266", "summary"),
 };

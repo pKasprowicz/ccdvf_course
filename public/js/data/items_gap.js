@@ -104,4 +104,17 @@ export const GAP = [
   I(28, "request-id-log", "log the request ID", "Every response carries a request-id header (also request_id in error bodies, _request_id in the Python SDK): log it for support", "The tracking number.", ["request_id", "request-id header"]),
   I(28, "retry-signals", "retry signals", "SDK retries twice by default and follows x-should-retry and retry-after; a spend-cap 429 keeps failing, so limit retries", "Obey the server's hints.", ["x-should-retry", "retry-after"]),
   I(28, "tool-result-batch", "tool results in one message", "Return all tool_result blocks in one user message, before any text; separate messages teach Claude to stop calling in parallel", "One envelope for all replies.", ["parallel tool results"]),
+
+  // ---------- Unit 29: prompting for long work, and effort and cost levers (domains 6 and 5) ----------
+  I(29, "give-reason", "give the reason", "Explain why an instruction matters; context and motivation help Claude act on your goal, not just the letter", "Say why, not only what.", ["motivation in prompts", "explain why"]),
+  I(29, "example-quality", "good examples", "Use about 3-5 examples that are relevant, diverse and wrapped in <example> tags so Claude can tell them from instructions", "Few, varied, fenced.", ["example quality"]),
+  I(29, "length-control", "controlling length", "Ask for sentence or paragraph limits, not word counts; effort does not reliably change reply length, so prompt for it", "Count sentences, not words.", ["word count limit", "reply length"]),
+  I(29, "state-formats", "state across context windows", "Track structured state in JSON, progress as free text, and checkpoints in git, so a fresh window can pick up the work", "Notes the next window can read.", ["multiwindow state", "state tracking"]),
+  I(29, "compaction-aware-prompt", "tell Claude about compaction", "If the harness compacts or saves context, say so, so Claude saves progress and does not stop early near the limit", "Tell it the window will refresh.", ["context awareness prompt"]),
+  I(29, "self-correct-chain", "self-correction chain", "Draft, then a separate call reviews it against criteria, then a call refines it; separate calls let you log or branch", "Write, review, rewrite.", ["self-correction"]),
+  I(29, "cost-per-task", "cost per completed task", "Compare models by cost per completed task, not per token, because you also pay for failed attempts", "Price the finished job.", ["cost per solved task"]),
+  I(29, "effort-first", "sweep effort first", "Before adding a second model, sweep effort on your current one; defaults differ (Opus 5.5 and Haiku 5.5 medium, most others high)", "Turn the dial before the swap.", ["effort sweep"]),
+  I(29, "escalate-rerun", "run low, re-run failures higher", "When outcomes are checkable, run at low effort and re-run only failures at high: about 40% cheaper in Anthropic's test", "Cheap first pass, strong retry.", ["effort escalation"]),
+  I(29, "cap-invisible", "max_tokens is invisible to the model", "A lower max_tokens does not make Claude economise; cut-off turns are still billed, so raise it and save with effort", "A wall it cannot see.", ["output cap"]),
+  I(29, "effort-cache", "effort changes and the cache", "Changing top-level effort between requests can invalidate cached prefixes; per-message effort, where supported, keeps the cache", "Do not move the dial mid-cache.", ["effort and caching"]),
 ];
