@@ -6,6 +6,12 @@ All notable changes to this course. Versions follow [Semantic Versioning 2.0.0](
 
 See `TODO.md` for planned work.
 
+## [1.4.3] - 2026-12-20
+
+### Fixed
+- Second-reader pass on the 56 questions added in 1.4.2, checked against the current docs. Corrected a project `.mcp.json` example that used the key `servers` instead of `mcpServers`; made the plan-mode explanation precise (file-edit tools are blocked until approval, but shell commands can still change files); added to the `tool_choice` explanation that some current models reject forced tool use; reworded the thinking question to cover both thinking modes.
+- Confirmed against the docs: batch pricing (50% discount, asynchronous), cache prefix behaviour (breakpoint at the end of the static prefix, a changing timestamp early in the prompt prevents hits), PostToolUse hooks with tool-name matchers, `claude -p`, session resume, `/compact`, and `permissions.allow` rules.
+
 ## [1.4.2] - 2026-12-20
 
 ### Added

@@ -38,7 +38,7 @@ The Blueprint page lists these; the check counts scenario questions per exam-gui
 
 ## 3b. Mock-only question set
 
-- [x] **Finish the mock-only pool.** Done in 1.4.2: 140 original questions, twice the quota in every domain, asserted by a test. Follow-up still open: a second-reader review of the 140 (see the review bullet), and facts to check against current docs.
+- [x] **Finish the mock-only pool.** Done in 1.4.2: 140 original questions, twice the quota in every domain, asserted by a test. 1.4.3 checked the new 56 against current docs for caching, batch, tool_choice, hooks, print mode, resume, compact and permission rules. Still open: a second-reader review of all 140 for distractor quality, and docs checks of the earlier 84 (thinking blocks, idempotency, rate-limit headers, Bedrock IDs, MCP details).
 - [ ] The 84 were written in two passes by one author (me) and have not had a second-reader review of the distractors; options were also hand-adjusted to balance lengths (the correct option is longest or tied in 42% of the first 48 and 22% of the next 36). Their facts come from the course units and general API knowledge; check the cache, hook, MCP and permission ones against the current docs before the exam.
 
 ## 4. Verification debt
