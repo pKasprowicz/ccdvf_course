@@ -9,7 +9,10 @@ Needs any static server (ES modules do not load from `file://`):
 
 then open http://localhost:8080.
 
-## Publish on GitLab Pages
+## Publish on GitHub Pages
+Push to `main`. `.github/workflows/pages.yml` runs the content check and the schedule tests (in three time zones), then publishes `public/`. Site: https://pkasprowicz.github.io/ccdvf_course/ . In the repository settings, Pages must use the "GitHub Actions" source.
+
+## Publish on GitLab Pages (alternative)
 Push to the default branch. `.gitlab-ci.yml` runs the content check and schedule tests, then publishes `public/`. No build step.
 
 ## Checks (Node 18+)
