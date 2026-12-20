@@ -1,0 +1,24 @@
+# GitLab Pages: publishes the static site in public/ (no build step).
+image: node:22-alpine
+
+stages: [test, deploy]
+
+check:
+  stage: test
+  script:
+    - node tools/check.mjs
+    - TZ=Europe/Warsaw node tools/test-schedule.mjs
+    - TZ=America/New_York node tools/test-schedule.mjs
+    - TZ=UTC node tools/test-schedule.mjs
+  rules:
+    - if: $CI_COMMIT_BRANCH
+
+pages:
+  stage: deploy
+  script:
+    - echo "Publishing public/"
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

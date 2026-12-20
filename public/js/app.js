@@ -1,0 +1,398 @@
+import { ITEMS, byId } from "./data/items.js";
+import { UNITS, unit } from "./data/units.js";
+import { SOURCES } from "./data/sources.js";
+import * as S from "./schedule.js";
+
+/* ---------- helpers ---------- */
+const now = () => window.__now ?? Date.now(); // tests can simulate the clock
+const app = document.getElementById("app");
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
+const VALID = new Set(ITEMS.map((i) => i.id));
+const unitItems = (n) => ITEMS.filter((i) => i.unit === n);
+const upTo = (n) => ITEMS.filter((i) => i.unit <= n);
+const MAXU = Math.max(...ITEMS.map((i) => i.unit));
+const setsOf = {};
+for (const u of UNITS) for (const s of u.sets) for (const id of s) (setsOf[id] ||= []).push(s);
+
+/* ---------- storage ---------- */
+const KEY = "ccdvf.v1";
+const blank = () => ({ items: {}, units: {}, tests: {}, streak: { last: 0, count: 0 } });
+let state = (() => { try { return { ...blank(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return blank(); } })();
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const U = (n) => (state.units[n] ||= {}); // write access
+const Ur = (n) => state.units[n] || {}; // read-only: never creates entries
+const touch = () => { state.streak = S.touchStreak(state.streak, now()); save(); };
+const box = (id) => state.items[id]?.box || 0;
+
+/* ---------- typed-answer checking ---------- */
+const norm = (s) => s.toLowerCase().replace(/[`'\u2018\u2019"\u201c\u201d]/g, "").replace(/[\s_\-./,()]+/g, "");
+const typable = (it) => !!it.alts?.length;
+const accepted = (it) => new Set([norm(it.term), ...(it.alts || []).map(norm)]);
+function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+function checkTyped(it, text) {
+  const t = norm(text), acc = accepted(it);
+  if (acc.has(t)) return { ok: true };
+  for (const a of acc) if (a.length >= 6 && t.length >= 5 && lev(a, t) === 1) return { ok: true, note: `Counted as correct; check the spelling: <b>${esc(it.term)}</b>.` };
+  return { ok: false };
+}
+
+/* ---------- question builders ---------- */
+const MODE = { see: "See \u2192 meaning", pick: "Meaning \u2192 term", type: "Type the term", scenario: "Use it", tell: "Tell them apart", guess: "Guess first" };
+const aidHtml = (it) => `<div class="aid">\ud83d\udca1 ${esc(it.aid)}</div>`;
+
+function distractors(id, pool, n, only, textOf) {
+  const t = byId[id];
+  const mates = new Set();
+  (only ? [only] : setsOf[id] || []).forEach((s) => s.forEach((x) => x !== id && mates.add(x)));
+  const rank = (i) => (mates.has(i.id) ? 0 : i.unit === t.unit ? 1 : 2);
+  const cand = shuffle(pool.filter((i) => i.id !== id)).sort((a, b) => rank(a) - rank(b));
+  const out = [], seen = new Set([textOf(t)]);
+  for (const c of cand) { const x = textOf(c); if (!seen.has(x)) { seen.add(x); out.push(c); if (out.length === n) break; } }
+  return out;
+}
+
+function itemQ(id, mode, maxUnit, only = null) {
+  const it = byId[id];
+  return {
+    key: `${id}:${mode}:${Math.random()}`, ids: [id], mode,
+    build() {
+      if (mode === "type") {
+        return {
+          kind: "type", mode, prompt: `<div class="def">${esc(it.def)}</div><div class="ask">Which term is this? Type it.</div>`,
+          hint: `${it.term[0]}\u2026 (${it.term.length} characters)`,
+          check: (t) => checkTyped(it, t),
+          feedback: (r, text) => r.ok
+            ? `<b>Correct.</b> <span class="term">${esc(it.term)}</span>${r.note ? `<div class="note">${r.note}</div>` : ""}${aidHtml(it)}`
+            : `<b>Not quite.</b> The answer is <span class="term">${esc(it.term)}</span>.${text ? `<div class="chosen">You typed \u201c${esc(text)}\u201d.</div>` : ""}${aidHtml(it)}`,
+        };
+      }
+      const forward = mode === "see";
+      const textOf = (x) => (forward ? x.def : x.term);
+      const pool = upTo(maxUnit);
+      const ds = distractors(id, pool, 3, only, textOf);
+      const opts = shuffle([it, ...ds]);
+      return {
+        kind: "mcq", mode, prompt: forward ? `<span class="term big">${esc(it.term)}</span><div class="ask">What does it mean?</div>` : `<div class="def">${esc(it.def)}</div><div class="ask">Which term is this?</div>`,
+        options: opts.map((o) => textOf(o)), correct: opts.indexOf(it),
+        feedback(i) {
+          if (opts[i] === it) return `<b>Correct.</b> <span class="term">${esc(it.term)}</span>: ${esc(it.def)}${aidHtml(it)}`;
+          const b = opts[i];
+          return `<b>Not quite.</b> <span class="term">${esc(it.term)}</span>: ${esc(it.def)}${aidHtml(it)}<div class="chosen">You chose \u201c${esc(textOf(b))}\u201d, which ${forward ? "describes" : "means"}: ${forward ? `<b>${esc(b.term)}</b>` : esc(b.def)}.</div>`;
+        },
+      };
+    },
+  };
+}
+function caseQ(c, mode = "scenario") {
+  return {
+    key: `case:${c.q}:${Math.random()}`, ids: [], mode,
+    build() {
+      const idx = shuffle(c.o.map((_, i) => i));
+      return {
+        kind: "mcq", mode, prompt: `<div class="def">${esc(c.q)}</div>`, options: idx.map((i) => c.o[i]), correct: idx.indexOf(c.a),
+        feedback: (i) => (i === idx.indexOf(c.a) ? `<b>Correct.</b> ${esc(c.why)}` : `<b>Not quite.</b> ${esc(c.why)}<div class="chosen">You chose \u201c${esc(c.o[idx[i]])}\u201d.</div>`),
+      };
+    },
+  };
+}
+const strengthMode = (id) => {
+  const b = box(id), it = byId[id];
+  if (b <= 1) return Math.random() < 0.5 ? "see" : "pick";
+  if (b === 2) return typable(it) && Math.random() < 0.5 ? "type" : "pick";
+  return typable(it) && Math.random() < 0.85 ? "type" : Math.random() < 0.5 ? "pick" : "see";
+};
+function spread(list) { // no two questions on the same item back to back
+  const out = [];
+  let rest = shuffle(list);
+  while (rest.length) {
+    let i = rest.findIndex((q) => !out.length || !q.ids.some((x) => out[out.length - 1].ids.includes(x)));
+    if (i < 0) i = 0;
+    out.push(rest.splice(i, 1)[0]);
+  }
+  return out;
+}
+
+/* ---------- session runner (retries, feedback, hints, timer) ---------- */
+let TOKEN = 0;
+function runSession(cfg) {
+  const tok = ++TOKEN, alive = () => tok === TOKEN;
+  const queue = cfg.questions.slice();
+  const total = queue.length;
+  const res = { first: {}, tally: {}, answered: 0, correct: 0, misses: [], missedIds: new Set() };
+  let endAt = cfg.seconds ? Date.now() + cfg.seconds * 1000 : 0, clock = null;
+  if (endAt) clock = setInterval(() => { if (!alive()) return clearInterval(clock); const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000)); const el = document.getElementById("clock"); if (el) el.textContent = left + " s"; if (!left) finish(); }, 250);
+  let finished = false;
+  function finish() { if (finished || !alive()) return; finished = true; clearInterval(clock); touch(); cfg.finish(res); }
+  function record(q, ok) {
+    const first = !q.seen; q.seen = true;
+    if (first) {
+      res.first[q.key] = ok; res.answered++; if (ok) res.correct++; else { res.misses.push(q); q.ids.forEach((x) => res.missedIds.add(x)); }
+      q.ids.forEach((id) => { const t = (res.tally[id] ||= { right: 0, wrong: 0 }); ok ? t.right++ : t.wrong++; });
+    }
+    cfg.onAnswer?.(q, ok, first, res);
+    if (!ok && !cfg.noRetry) {
+      let at = Math.min(queue.length, 3);
+      if (queue[at - 1] && queue[at - 1].ids.some((x) => q.ids.includes(x))) at++;
+      queue.splice(Math.min(at, queue.length), 0, q);
+    }
+  }
+  function next() {
+    if (!alive() || finished) return;
+    if (!queue.length) { if (cfg.gen) queue.push(cfg.gen(res)); else return finish(); }
+    const q = queue.shift(), m = q.build();
+    const left = queue.length + 1;
+    app.innerHTML = `<div class="hud"><b>${esc(cfg.title)}</b><span>${cfg.gen ? `answered ${res.answered} \u00b7 right first time ${res.correct}` : `${left} to go \u00b7 right first time ${res.correct}/${res.answered}`}</span>${endAt ? `<span id="clock" class="clock"></span>` : ""}<button class="btn small ghost" id="stop">${cfg.gen ? "Finish" : "Quit"}</button></div>
+      ${cfg.strip ? `<div class="strip" id="strip">${cfg.strip(res)}</div>` : ""}
+      <section class="card q"><div class="tag">${MODE[q.mode] || q.mode}${q.seen ? " \u00b7 second try" : ""}</div><div class="prompt">${m.prompt}</div>
+      <div id="ans"></div><div class="fb" id="fb" hidden></div><div class="row"><button class="btn primary" id="cont" hidden>Continue</button></div></section>`;
+    document.getElementById("stop").onclick = () => (cfg.gen ? finish() : go("#/"));
+    const ans = document.getElementById("ans"), fb = document.getElementById("fb"), cont = document.getElementById("cont");
+    let done = false, timer = null;
+    const advance = () => { clearTimeout(timer); next(); };
+    cont.onclick = advance;
+    const settle = (ok, html) => {
+      if (done) return; done = true; record(q, ok);
+      if (cfg.noFeedback) return setTimeout(() => alive() && advance(), 120);
+      fb.hidden = false; fb.className = "fb " + (ok ? "good" : "bad"); fb.innerHTML = html;
+      cont.hidden = false; cont.focus();
+      if (ok) timer = setTimeout(() => alive() && advance(), cfg.fast ? 700 : 1400); // correct: move on by itself
+    };
+    if (m.kind === "mcq") {
+      ans.innerHTML = m.options.map((o, i) => `<button class="opt" data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(o)}</span></button>`).join("");
+      const choose = (i) => {
+        if (done) return;
+        ans.querySelectorAll(".opt").forEach((b, k) => { b.disabled = true; if (k === m.correct) b.classList.add("right"); else if (k === i) b.classList.add("wrong"); });
+        settle(i === m.correct, m.feedback(i));
+      };
+      ans.querySelectorAll(".opt").forEach((b) => (b.onclick = () => choose(+b.dataset.i)));
+      document.onkeydown = (e) => { if (!alive()) return; if (/^[1-4]$/.test(e.key) && !done) choose(+e.key - 1); else if ((e.key === "Enter" || e.key === " ") && done) { e.preventDefault(); advance(); } };
+    } else {
+      ans.innerHTML = `<form id="f" class="typed"><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type your answer"><button class="btn primary">Check</button><button type="button" class="btn ghost" id="hint">Hint</button></form><div id="hintbox" class="note"></div>`;
+      const inp = document.getElementById("in"); inp.focus();
+      document.getElementById("hint").onclick = () => { q.hinted = true; document.getElementById("hintbox").textContent = "Hint: " + m.hint + ". Using a hint counts as a miss, so the item returns."; inp.focus(); };
+      document.getElementById("f").onsubmit = (e) => {
+        e.preventDefault(); if (done) return;
+        const text = inp.value.trim(); if (!text) return;
+        const r = m.check(text); inp.disabled = true;
+        let html = m.feedback(r, text), ok = r.ok;
+        if (ok && q.hinted) { ok = false; html = `<b>Correct, but you used a hint,</b> so it counts as a miss and will return.<br>${m.feedback(r, text)}`; }
+        settle(ok, html);
+      };
+      document.onkeydown = (e) => { if (!alive()) return; if ((e.key === "Enter") && done) { e.preventDefault(); advance(); } };
+    }
+  }
+  next();
+  return res;
+}
+
+/* ---------- routing ---------- */
+const go = (h) => { if (location.hash === h) route(); else location.hash = h; };
+const STAGES = [["guess", "1 Guess"], ["meet", "2 Meet"], ["practise", "3 Practise"], ["tell", "4 Tell apart"], ["use", "5 Use"], ["check", "6 Checkpoint"], ["play", "7 Play"]];
+const STAGES_APP = [["meet", "Intro"], ["use", "Cases"], ["play", "Play"]];
+
+function route() {
+  TOKEN++; document.onkeydown = null;
+  const [, a, b, c] = location.hash.split("/");
+  const due = S.dueIds(state.items, VALID, now()).length;
+  const badge = document.getElementById("duebadge"); if (badge) { badge.textContent = due; badge.hidden = !due; }
+  document.querySelectorAll("nav a").forEach((l) => l.classList.toggle("on", l.getAttribute("href") === `#/${a || ""}`));
+  try {
+    if (a === "unit") unitPage(+b, c); else if (a === "review") reviewPage(); else if (a === "tests") testsPage(b); else if (a === "progress") progressPage(); else if (a === "method") methodPage(); else if (a === "sources") sourcesPage(); else homePage();
+  } catch (e) { app.innerHTML = `<div class="card"><h2>Something broke</h2><pre>${esc(e.stack || e)}</pre></div>`; console.error(e); }
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- home ---------- */
+function homePage() {
+  const enrolled = Object.keys(state.items).filter((id) => VALID.has(id));
+  const mastered = enrolled.filter((id) => state.items[id].box >= S.MASTERED_BOX).length;
+  const due = S.dueIds(state.items, VALID, now()).length;
+  const streak = S.currentStreak(state.streak, now());
+  const nextU = UNITS.find((u) => !Ur(u.n).done) || UNITS[0];
+  app.innerHTML = `
+  <section class="hero"><h1>Claude developer foundations</h1>
+    <p>A self-study course for experienced engineers who want the technical background before the CCDV-F learning path: the Messages API, tools, caching, agents, MCP, Claude Code and safety. Text first, with questions on almost every screen, because recalling beats re-reading.</p>
+    <div class="row"><a class="btn primary" href="#/unit/${nextU.n}/${nextU.guess.length ? "guess" : "meet"}">${Object.keys(state.units).length ? "Continue: unit " + nextU.n : "Start unit 1"}</a><a class="btn" href="#/review">Daily review${due ? ` (${due} due)` : ""}</a><a class="btn ghost" href="#/method">How this course teaches</a></div></section>
+  <section class="tiles">
+    <div class="tile"><b>${enrolled.length}<small>/${ITEMS.length}</small></b><span>items learned</span></div>
+    <div class="tile"><b>${mastered}</b><span>mastered (box 5+)</span></div>
+    <div class="tile ${due ? "warn" : ""}"><b>${due}</b><span>reviews due today</span></div>
+    <div class="tile"><b>${streak}</b><span>day streak</span></div></section>
+  <p class="next">${esc(S.describeNext(S.nextReview(state.items, VALID, now()), now()))}</p>
+  <section class="callout"><b>Scope and honesty.</b> The exam blueprint is Anthropic's to publish. Third-party prep sites describe CCDV-F as 8 domains (agents and workflows, application integration, Claude Code, model selection, prompt and context engineering, debugging, security, MCP and tools), but I could not retrieve the official guide, so treat that list as unconfirmed and check the official exam guide against this course. Every unit lists its sources and whether each page was read in full, summarised, or only listed in the docs index (see <a href="#/sources">Sources</a>). Figures are dated 2026-12-20.</section>
+  <h2>Units</h2><div class="units">${UNITS.map((u) => { const s = Ur(u.n); return `<a class="unit ${s.done ? "done" : ""}" href="#/unit/${u.n}/${u.guess.length ? "guess" : "meet"}"><span class="num">${u.n}</span><span><b>${esc(u.title)}</b><small>${u.application ? "applies everything" : unitItems(u.n).length + " items"} \u00b7 ${u.minutes} min${s.best ? ` \u00b7 checkpoint ${s.best}/10` : ""}${s.practised && !s.done ? " \u00b7 practised" : ""}</small></span><span class="st">${s.done ? "\u2713" : ""}</span></a>`; }).join("")}</div>
+  <p class="row"><a class="btn" href="#/tests">Tests</a><a class="btn" href="#/progress">Progress map</a><a class="btn ghost" href="#/sources">Sources</a></p>`;
+}
+
+/* ---------- unit page ---------- */
+function unitPage(n, stage) {
+  const u = unit(n); if (!u) return homePage();
+  const stages = u.application ? STAGES_APP : STAGES.filter(([k]) => (k !== "guess" || u.guess.length) && (k !== "tell" || u.sets.length));
+  stage = stage || stages[0][0];
+  const head = `<header class="uhead"><a href="#/">\u2190 All units</a><h1>Unit ${n}: ${esc(u.title)}</h1><p class="meta">${u.application ? "No new items" : unitItems(n).length + " new items"} \u00b7 about ${u.minutes} minutes</p>
+    <div class="stages">${stages.map(([k, l]) => `<a href="#/unit/${n}/${k}" class="${k === stage ? "on" : ""}">${l}</a>`).join("")}</div></header>`;
+  const nextStage = (k) => { const i = stages.findIndex(([x]) => x === k); return stages[i + 1] ? `#/unit/${n}/${stages[i + 1][0]}` : "#/"; };
+  const show = (html) => (app.innerHTML = head + html);
+  const mix = (arr) => spread(arr);
+  const earlier = ITEMS.filter((i) => i.unit < n);
+
+  if (stage === "guess") {
+    const intro = `<section class="card"><h2>Guess first</h2><p>Answer before you have learned the material. Wrong guesses are <b>expected</b>: trying first, even wrongly, makes the lesson stick better. No score is kept.</p><button class="btn primary" id="go">Start guessing</button></section>`;
+    show(intro);
+    document.getElementById("go").onclick = () => runSession({ title: "Guess first", questions: u.guess.map((c) => caseQ(c, "guess")), noRetry: true, finish: () => show(`<section class="card"><h2>Now see how it really works</h2><p>Whatever you got wrong is now primed: the lesson will explain it.</p><a class="btn primary" href="${nextStage("guess")}">Meet the items</a></section>`) });
+  } else if (stage === "meet") {
+    const items = unitItems(n);
+    show(`<section class="card lesson">${u.lesson}</section>${items.length ? `<h2>The items</h2><div class="cards">${items.map((it) => `<article class="icard"><h3>${esc(it.term)}</h3><p>${esc(it.def)}</p>${aidHtml(it)}</article>`).join("")}</div>` : ""}
+      <section class="card srcs"><h3>Sources for this unit</h3><ul>${u.sources.map((k) => `<li><a href="${SOURCES[k].url}" target="_blank" rel="noopener">${esc(SOURCES[k].title)}</a> <span class="pill ${SOURCES[k].status}">${SOURCES[k].status}</span> <small>${SOURCES[k].date}</small></li>`).join("")}</ul></section>
+      <p class="row"><a class="btn primary" href="${nextStage("meet")}">${u.application ? "Start the cases" : "Practise these items"}</a></p>`);
+  } else if (stage === "practise") {
+    const mine = unitItems(n);
+    const rec = mine.flatMap((it) => [itemQ(it.id, "see", n), itemQ(it.id, "pick", n)]);
+    const typ = mine.filter(typable).map((it) => itemQ(it.id, "type", n));
+    const old = shuffle(earlier).slice(0, Math.min(6, earlier.length)).map((it) => itemQ(it.id, strengthMode(it.id), n));
+    let qs = [...mix(rec), ...mix(typ)];
+    old.forEach((q) => qs.splice(Math.floor(Math.random() * (qs.length + 1)), 0, q));
+    show(`<section class="card"><h2>Practise</h2><p>${qs.length} questions, moving from recognition to recall, mixed with items from earlier units. A miss comes back three or four questions later until you get it right. Finishing adds these items to your daily review.</p><button class="btn primary" id="go">Start</button></section>`);
+    document.getElementById("go").onclick = () => runSession({ title: `Unit ${n} practice`, questions: qs, finish: (r) => {
+      mine.forEach((it) => S.enrol(state.items, it.id, now())); U(n).practised = true; save();
+      show(`<section class="card"><h2>Practice done</h2><p>Right first time: <b>${r.correct}/${r.answered}</b> (${pct(r.correct, r.answered)}%). ${mine.length} items were added to your daily review, due tomorrow.</p><p class="row"><a class="btn primary" href="${nextStage("practise")}">Next stage</a></p></section>`);
+    } });
+  } else if (stage === "tell") {
+    const qs = [];
+    u.sets.forEach((set) => set.forEach((id) => qs.push(itemQ(id, "pick", n, set))));
+    qs.forEach((q) => (q.mode = "tell"));
+    show(`<section class="card"><h2>Tell them apart</h2><p>These terms are easy to confuse. Each question offers only look-alikes, so you must find the feature that differs.</p><button class="btn primary" id="go">Start (${qs.length} questions)</button></section>`);
+    document.getElementById("go").onclick = () => runSession({ title: "Tell them apart", questions: spread(qs), finish: (r) => show(`<section class="card"><h2>Done</h2><p>Right first time: <b>${r.correct}/${r.answered}</b>.</p><a class="btn primary" href="${nextStage("tell")}">Next stage</a></section>`) });
+  } else if (stage === "use") {
+    const qs = u.cases.map((c) => caseQ(c));
+    show(`<section class="card"><h2>${u.application ? "Real cases" : "Use them"}</h2><p>${u.application ? "Realistic situations that mix everything so far. Name the cause before you read the options." : "Short situations that use only what you have been taught so far."}</p><button class="btn primary" id="go">Start (${qs.length} questions)</button></section>`);
+    document.getElementById("go").onclick = () => runSession({ title: u.application ? "Cases" : "Use them", questions: spread(qs), finish: (r) => { if (u.application) { U(n).done = true; U(n).best = r.correct; save(); } show(`<section class="card"><h2>Done</h2><p>Right first time: <b>${r.correct}/${r.answered}</b>.</p><a class="btn primary" href="${nextStage("use")}">Next stage</a></section>`); } });
+  } else if (stage === "check") {
+    show(`<section class="card"><h2>Checkpoint</h2><p>Ten questions, no hints worth using: you need <b>9 right first time</b> to complete the unit. No retries here; a miss goes to the report.</p><button class="btn primary" id="go">Start</button></section>`);
+    document.getElementById("go").onclick = () => {
+      const mine = shuffle(unitItems(n)), old = shuffle(earlier);
+      const pick = [...mine.slice(0, 6), ...old.slice(0, 4)];
+      while (pick.length < 10) pick.push(mine[pick.length % mine.length]);
+      const qs = pick.map((it, i) => itemQ(it.id, i % 2 === 0 && typable(it) ? "type" : i % 3 === 0 ? "see" : "pick", n));
+      runSession({ title: `Unit ${n} checkpoint`, questions: spread(qs), noRetry: true, noFeedback: true, finish: (r) => {
+        const pass = r.correct >= 9; if (pass) U(n).done = true; U(n).best = Math.max(U(n).best || 0, r.correct); save();
+        show(`<section class="card"><h2>${pass ? "Unit complete \u2713" : "Not yet"}</h2><p>You got <b>${r.correct}/10</b> right first time (need 9). ${pass ? "" : "Review the weak items below, then try again."}</p>${missedList(r)}<p class="row"><a class="btn primary" href="${pass ? nextStage("check") : `#/unit/${n}/meet`}">${pass ? "Next stage" : "Re-read the unit"}</a>${r.missedIds.size ? `<button class="btn" id="addm">Add misses to daily review</button>` : ""}</p></section>`);
+        const am = document.getElementById("addm"); if (am) am.onclick = () => { addMisses(r.missedIds); am.textContent = "Added \u2713"; am.disabled = true; };
+      } });
+    };
+  } else {
+    show(`<section class="card"><h2>Play</h2><p>An endless game from all units so far. It serves your weakest items most often and shows your strength live. It never changes your review schedule.</p><label class="chk"><input type="checkbox" id="speed"> 60-second speed round (as many as you can)</label><p><button class="btn primary" id="go">Play</button></p></section>`);
+    document.getElementById("go").onclick = () => {
+      const pool = upTo(u.application ? MAXU : n), speed = document.getElementById("speed").checked;
+      const gen = (r) => {
+        const w = pool.map((it) => (1 + 4 * (1 - box(it.id) / 6)) * (r.tally[it.id]?.wrong ? 3 : 1) * (r.tally[it.id]?.right && !r.tally[it.id]?.wrong ? 0.4 : 1));
+        let x = Math.random() * w.reduce((a, b) => a + b, 0), k = 0; while (k < pool.length - 1 && (x -= w[k]) > 0) k++;
+        const it = pool[k]; return itemQ(it.id, strengthMode(it.id), u.application ? MAXU : n);
+      };
+      const strip = (r) => pool.map((it) => { const t = r.tally[it.id]; const c = t ? (t.wrong ? "bad" : "good") : "b" + box(it.id); return `<i class="chip ${c}" title="${esc(it.term)}"></i>`; }).join("");
+      runSession({ title: speed ? "Speed round" : "Play", questions: [gen({ tally: {} })], gen, strip, seconds: speed ? 60 : 0, fast: speed, noRetry: speed, finish: (r) => show(`<section class="card"><h2>${speed ? "Time!" : "Nice session"}</h2><p>Answered ${r.answered}, right first time <b>${r.correct}</b> (${pct(r.correct, r.answered)}%).</p>${missedList(r)}<p class="row"><a class="btn primary" href="#/unit/${n}/play">Play again</a></p></section>`) });
+    };
+  }
+}
+function missedList(r) {
+  const ids = [...r.missedIds]; if (!ids.length) return "";
+  return `<h3>To revisit</h3><ul class="miss">${ids.map((id) => `<li><b>${esc(byId[id].term)}</b>: ${esc(byId[id].def)} <a href="#/unit/${byId[id].unit}/meet">unit ${byId[id].unit}</a></li>`).join("")}</ul>`;
+}
+function addMisses(ids) { ids.forEach((id) => S.enrolMissed(state.items, id, now())); save(); }
+
+/* ---------- daily review ---------- */
+function reviewPage() {
+  const due = S.dueIds(state.items, VALID, now());
+  const nr = S.nextReview(state.items, VALID, now());
+  const streak = S.currentStreak(state.streak, now());
+  const doneToday = !due.length;
+  app.innerHTML = `<h1>Daily review</h1><section class="card"><p class="big">${doneToday ? "Nothing due right now." : `<b>${due.length}</b> item${due.length === 1 ? "" : "s"} due today.`}</p><p>${esc(S.describeNext(nr, now()))}</p><p>Streak: <b>${streak}</b> day${streak === 1 ? "" : "s"}.</p>
+    <p class="row">${doneToday ? "" : `<button class="btn primary" id="go">Start review (${Math.min(due.length, S.SESSION_CAP)} items)</button>`}<button class="btn" id="extra" ${Object.keys(state.items).length ? "" : "disabled"}>Extra practice (weakest items)</button></p>
+    <p class="note">Only due reviews move items between boxes. Extra practice never changes the schedule. A correct answer moves an item up one box (1, 2, 4, 8, 16, 32 days); a miss sends it back to box 1.</p></section>`;
+  const go1 = document.getElementById("go"); if (go1) go1.onclick = () => startReviewRound();
+  document.getElementById("extra").onclick = () => {
+    const ids = Object.keys(state.items).filter((id) => VALID.has(id)).sort((a, b) => state.items[a].box - state.items[b].box || state.items[b].wrong - state.items[a].wrong).slice(0, 15);
+    runSession({ title: "Extra practice", questions: spread(ids.map((id) => itemQ(id, strengthMode(id), MAXU))), finish: (r) => (app.innerHTML = `<section class="card"><h2>Extra practice done</h2><p>Right first time: <b>${r.correct}/${r.answered}</b>. Your schedule was not changed.</p><a class="btn primary" href="#/review">Back</a></section>`) });
+  };
+}
+function reviewMode(id) {
+  const b = box(id), it = byId[id];
+  if (b <= 1) return Math.random() < 0.5 ? "see" : "pick";
+  if (b === 2) return typable(it) && Math.random() < 0.5 ? "type" : "pick";
+  return typable(it) && Math.random() < 0.9 ? "type" : "pick";
+}
+function startReviewRound() {
+  const ids = S.dueIds(state.items, VALID, now()).slice(0, S.SESSION_CAP);
+  const qs = ids.map((id) => itemQ(id, reviewMode(id), MAXU));
+  runSession({
+    title: "Daily review", questions: spread(qs),
+    onAnswer(q, ok, first) { const id = q.ids[0]; if (first) S.reviewFirst(state.items, id, ok, now()); else S.reviewRetry(state.items, id, ok, now()); save(); },
+    finish(r) {
+      const left = S.dueIds(state.items, VALID, now()).length, nr = S.nextReview(state.items, VALID, now());
+      app.innerHTML = `<section class="card"><h2>${left ? "Round done" : "Review done for today \u2713"}</h2><p>Right first time: <b>${r.correct}/${r.answered}</b> (${pct(r.correct, r.answered)}%).</p>${left ? `<p><b>${left}</b> still due today.</p>` : ""}<p>${esc(S.describeNext(nr, now()))}</p><p>Streak: <b>${S.currentStreak(state.streak, now())}</b> day(s).</p>${missedList(r)}<p class="row">${left ? `<button class="btn primary" id="more">Continue review</button>` : ""}<a class="btn" href="#/">Home</a></p></section>`;
+      const m = document.getElementById("more"); if (m) m.onclick = startReviewRound;
+    },
+  });
+}
+
+/* ---------- tests ---------- */
+const TESTS = [{ id: "A", title: "Level A: units 1-4 (API fundamentals)", units: [1, 4], n: 20 }, { id: "B", title: "Level B: units 5-8 (models, prompting, tools, caching)", units: [5, 8], n: 20 }, { id: "C", title: "Level C: units 9-12 (agents, MCP, Claude Code, safety)", units: [9, 12], n: 20 }, { id: "FINAL", title: "Final exam: everything, 40 questions", units: [1, 12], n: 40 }];
+function testsPage(id) {
+  const t = TESTS.find((x) => x.id === id);
+  if (t) return startTest(t);
+  app.innerHTML = `<h1>Tests</h1><p>Tests hold no lessons. They mix recognition, recall and short scenarios across units, give no feedback while you answer, and end in a per-item report that sends you back to the right unit.</p><div class="units">${TESTS.map((t) => { const r = state.tests[t.id]; return `<a class="unit" href="#/tests/${t.id}"><span class="num">${t.id === "FINAL" ? "\u2605" : t.id}</span><span><b>${esc(t.title)}</b><small>${r ? `last: ${r.score}/${r.total} on ${new Date(r.date).toLocaleDateString("en-GB")}` : "not taken"}</small></span></a>`; }).join("")}</div>`;
+}
+function startTest(t) {
+  const items = ITEMS.filter((i) => i.unit >= t.units[0] && i.unit <= t.units[1]);
+  const cases = UNITS.filter((u) => u.n >= t.units[0] && u.n <= t.units[1] || (t.id === "FINAL" && u.application)).flatMap((u) => u.cases.map((c) => ({ c, n: u.n })));
+  const nCase = Math.round(t.n * 0.3), nItem = t.n - nCase;
+  const picked = shuffle(items).slice(0, nItem);
+  while (picked.length < nItem) picked.push(shuffle(items)[0]);
+  const qs = [...picked.map((it, i) => itemQ(it.id, i % 2 === 0 && typable(it) ? "type" : i % 4 === 1 ? "see" : "pick", t.units[1])), ...shuffle(cases).slice(0, nCase).map(({ c, n }) => Object.assign(caseQ(c), { unitN: n, text: c.q }))];
+  runSession({ title: t.title.split(":")[0], questions: spread(qs), noRetry: true, noFeedback: true, finish(r) {
+    const total = r.answered, caseMiss = r.misses.filter((q) => q.unitN);
+    state.tests[t.id] = { date: now(), score: r.correct, total, missed: [...r.missedIds] }; save();
+    const rows = Object.entries(r.tally).map(([id, v]) => `<a class="chip2 ${v.wrong ? "bad" : "good"}" href="#/unit/${byId[id].unit}/meet" title="${esc(byId[id].def)}">${esc(byId[id].term)}</a>`).join("");
+    app.innerHTML = `<section class="card"><h2>${esc(t.title)}</h2><p class="big">${r.correct}/${total} right first time (${pct(r.correct, total)}%)</p><h3>Per item</h3><div class="chips2">${rows}</div>${missedList(r)}${caseMiss.length ? `<h3>Scenarios missed</h3><ul class="miss">${caseMiss.map((q) => `<li>${esc(q.text)} <a href="#/unit/${q.unitN}/use">unit ${q.unitN}</a></li>`).join("")}</ul>` : ""}<p class="row">${r.missedIds.size ? `<button class="btn primary" id="addm">Add all ${r.missedIds.size} misses to daily review</button>` : ""}<a class="btn" href="#/tests">All tests</a></p></section>`;
+    const am = document.getElementById("addm"); if (am) am.onclick = () => { addMisses(r.missedIds); am.textContent = "Added \u2713"; am.disabled = true; };
+  } });
+}
+
+/* ---------- progress ---------- */
+const NAMES = ["new", "box 1", "box 2", "box 3", "box 4", "box 5", "box 6"];
+function progressPage() {
+  const code = "CCDVF1:" + btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+  app.innerHTML = `<h1>Progress map</h1><p>Every item, coloured by strength: <i class="chip b0"></i> not started <i class="chip b1"></i> box 1 <i class="chip b2"></i> 2 <i class="chip b3"></i> 3 <i class="chip b4"></i> 4 <i class="chip b5"></i> 5 <i class="chip b6"></i> 6. Hover for the memory aid and next due date.</p>
+  ${UNITS.filter((u) => !u.application).map((u) => `<h3>Unit ${u.n}: ${esc(u.title)}</h3><div class="map">${unitItems(u.n).map((it) => { const st = state.items[it.id]; return `<a class="mapitem b${st ? st.box : 0}" href="#/unit/${u.n}/meet" title="${esc(it.aid)} \u2014 ${st ? "due " + new Date(st.due).toLocaleDateString("en-GB") : "not started"}">${esc(it.term)}<small>${st ? NAMES[st.box] : "new"}</small></a>`; }).join("")}</div>`).join("")}
+  <section class="card"><h2>Move progress to another device</h2><p>Progress lives only in this browser. Copy the code, open the course on the other device and paste it under Import. When both copies have an item, the more recently reviewed copy wins.</p><textarea id="exp" readonly rows="3">${code}</textarea><p class="row"><button class="btn" id="copy">Copy code</button></p><textarea id="imp" rows="3" placeholder="Paste a code here"></textarea><p class="row"><button class="btn primary" id="merge">Import and merge</button><button class="btn ghost" id="reset">Erase progress here</button></p><p id="msg" class="note"></p></section>`;
+  document.getElementById("copy").onclick = () => { navigator.clipboard?.writeText(code); document.getElementById("msg").textContent = "Copied."; };
+  document.getElementById("merge").onclick = () => { try { const t = document.getElementById("imp").value.trim().replace(/^CCDVF1:/, ""); const o = JSON.parse(decodeURIComponent(escape(atob(t)))); state = { ...blank(), ...S.mergeProgress(state, o) }; save(); document.getElementById("msg").textContent = "Merged."; route(); } catch { document.getElementById("msg").textContent = "That code could not be read."; } };
+  document.getElementById("reset").onclick = () => { if (confirm("Erase all progress in this browser?")) { state = blank(); save(); route(); } };
+}
+
+/* ---------- method + sources ---------- */
+function methodPage() {
+  app.innerHTML = `<h1>How this course teaches</h1><p>Effortful practice feels less productive than re-reading, even when it works better. The difficulty here is intended.</p>
+  <table class="t wide"><tr><th>Technique</th><th>What the research says</th><th>How the course uses it</th></tr>
+  <tr><td>Retrieval practice</td><td>Recalling beats re-studying: about 50% more recalled after a week (Roediger &amp; Karpicke 2006)</td><td>Almost every screen is a question; teaching text is short</td></tr>
+  <tr><td>Spacing</td><td>Reviews spread over days beat the same time massed (Cepeda et al. 2006)</td><td>Leitner boxes: 1, 2, 4, 8, 16, 32 days; a separate daily review</td></tr>
+  <tr><td>Successive relearning</td><td>Correct retrieval in several spaced sessions is durable (Rawson &amp; Dunlosky 2011)</td><td>A miss returns in the same session and again later</td></tr>
+  <tr><td>Interleaving</td><td>Mixing types improves discrimination (Rohrer &amp; Taylor 2007)</td><td>Earlier items mixed into every practice; tell-apart drills</td></tr>
+  <tr><td>Pretesting</td><td>Guessing before teaching helps later learning (Richland et al. 2009)</td><td>Each unit opens with a guess-first quiz</td></tr>
+  <tr><td>Desirable difficulty</td><td>Harder recall practice is more durable (Bjork 1994)</td><td>Recognition for weak items, typing for strong ones</td></tr>
+  <tr><td>Feedback</td><td>Explain the right answer and the error (Hattie &amp; Timperley 2007)</td><td>Answer, memory aid, and what your wrong choice actually was</td></tr>
+  <tr><td>Cognitive load</td><td>Working memory holds few new elements (Sweller 1988)</td><td>6 to 11 new items per unit; only taught items in exercises</td></tr>
+  <tr><td>Sleep</td><td>Memory consolidates during sleep (Walker &amp; Stickgold 2004)</td><td>One unit a day; review next morning before new material</td></tr></table>
+  <section class="card"><h2>How to study</h2><ol><li>One unit per day: guess, meet, practise, tell apart, use, checkpoint (15 to 30 minutes).</li><li>Next morning, do the daily review first, then the next unit.</li><li>Use Play and the tests after a few units, not before.</li></ol><p class="note">Learning styles are left out on purpose: matching teaching to a preferred style has no good evidence of benefit (Pashler et al. 2008).</p></section>
+  <section class="card"><h2>References</h2><p class="note">Compiled from the author's knowledge, not re-checked online. Confirm each, with its DOI, before quoting.</p><ul class="refs"><li>Bjork (1994). Memory and metamemory considerations in the training of human beings. MIT Press.</li><li>Cepeda et al. (2006). Distributed practice in verbal recall tasks. <i>Psychological Bulletin</i> 132(3).</li><li>Dunlosky et al. (2013). Improving students' learning with effective learning techniques. <i>Psychological Science in the Public Interest</i> 14(1).</li><li>Hattie &amp; Timperley (2007). The power of feedback. <i>Review of Educational Research</i> 77(1).</li><li>Pashler et al. (2008). Learning styles: Concepts and evidence. <i>Psychological Science in the Public Interest</i> 9(3).</li><li>Rawson &amp; Dunlosky (2011). Optimizing schedules of retrieval practice. <i>J. Exp. Psychology: General</i> 140(3).</li><li>Richland, Kornell &amp; Kao (2009). The pretesting effect. <i>J. Exp. Psychology: Applied</i> 15(3).</li><li>Roediger &amp; Karpicke (2006). Test-enhanced learning. <i>Psychological Science</i> 17(3).</li><li>Rohrer &amp; Taylor (2007). The shuffling of mathematics problems improves learning. <i>Instructional Science</i> 35(6).</li><li>Sweller (1988). Cognitive load during problem solving. <i>Cognitive Science</i> 12(2).</li><li>Walker &amp; Stickgold (2004). Sleep-dependent learning and memory consolidation. <i>Neuron</i> 44(1).</li></ul></section>`;
+}
+function sourcesPage() {
+  const used = {}; UNITS.forEach((u) => u.sources.forEach((k) => (used[k] ||= []).push(u.n)));
+  app.innerHTML = `<h1>Sources</h1><p>Every fact in the course is drawn from these pages. <b>read</b>: the relevant page was read on the date shown. <b>summary</b>: read through a delegated summary, so details may be missing. <b>unread</b>: cited from the documentation index or from the author's earlier knowledge and <i>not</i> re-read: verify before relying on it. Facts that change (models, prices, defaults, spec revisions) are dated in the units.</p>
+  <table class="t wide"><tr><th>Source</th><th>Status</th><th>Date</th><th>Units</th></tr>${Object.entries(SOURCES).filter(([k]) => used[k]).map(([k, s]) => `<tr><td><a href="${s.url}" target="_blank" rel="noopener">${esc(s.title)}</a></td><td><span class="pill ${s.status}">${s.status}</span></td><td>${s.date}</td><td>${used[k].join(", ")}</td></tr>`).join("")}</table>`;
+}
+
+route();

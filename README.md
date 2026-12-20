@@ -1,0 +1,24 @@
+# Claude developer foundations (CCDV-F prerequisites)
+
+A static, evidence-based self-study course: 12 teaching units (106 items) plus an applied-cases unit, a daily Leitner review, tests with per-item reports, and a progress map. Design follows `Designing evidence-based courses: a guide for LLM sessions.md`.
+
+## Run locally
+Needs any static server (ES modules do not load from `file://`):
+
+    python -m http.server 8080 --directory public
+
+then open http://localhost:8080.
+
+## Publish on GitLab Pages
+Push to the default branch. `.gitlab-ci.yml` runs the content check and schedule tests, then publishes `public/`. No build step.
+
+## Checks (Node 18+)
+    node tools/check.mjs            # items, units, taught-only items, sources, files
+    TZ=Europe/Warsaw node tools/test-schedule.mjs   # scheduling on a simulated clock (also run with other TZ values)
+
+Both files also run in a browser console (`await import('/tools/check.mjs')` from a server rooted at the project).
+
+## Editing content
+- Items: `public/js/data/items.js`. Units, lessons, questions: `public/js/data/units.js`. Sources and their verification status: `public/js/data/sources.js`.
+- Scenario questions must list `uses: [item ids]`; the check fails if a unit uses an item taught later.
+- Facts that change (models, prices, defaults, spec revisions) are dated 2026-12-20. Re-verify against the sources page before relying on them.

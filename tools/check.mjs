@@ -1,0 +1,68 @@
+// Content check: fails the build on structural errors. Run: node tools/check.mjs
+import { ITEMS, byId } from "../public/js/data/items.js";
+import { UNITS } from "../public/js/data/units.js";
+import { SOURCES } from "../public/js/data/sources.js";
+const isNode = typeof process !== "undefined" && !!process.versions?.node;
+const fs = isNode ? await import("node:fs") : null;
+
+const errs = [];
+const err = (m) => errs.push(m);
+const nums = new Set(UNITS.map((u) => u.n));
+
+// items
+const seen = new Set();
+for (const it of ITEMS) {
+  if (seen.has(it.id)) err(`duplicate item id ${it.id}`);
+  seen.add(it.id);
+  for (const f of ["term", "def", "aid"]) if (!it[f]) err(`${it.id}: missing ${f}`);
+  if (!nums.has(it.unit)) err(`${it.id}: unknown unit ${it.unit}`);
+  if (it.def.length > 130) err(`${it.id}: definition longer than 130 chars (${it.def.length}); options become hard to compare`);
+}
+// units
+for (const u of UNITS) {
+  const mine = ITEMS.filter((i) => i.unit === u.n);
+  if (!u.application && (mine.length < 5 || mine.length > 11)) err(`unit ${u.n}: ${mine.length} new items (want 5 to 11)`);
+  if (u.application && mine.length) err(`unit ${u.n}: application unit must not teach new items`);
+  if (!u.lesson) err(`unit ${u.n}: no lesson`);
+  if (!u.sources?.length) err(`unit ${u.n}: no sources`);
+  for (const k of u.sources || []) if (!SOURCES[k]) err(`unit ${u.n}: unknown source ${k}`);
+  if (!u.application && u.cases.length < 3) err(`unit ${u.n}: fewer than 3 "use them" questions`);
+  const allowed = (id) => byId[id] && byId[id].unit <= u.n;
+  for (const set of u.sets) {
+    for (const id of set) if (!allowed(id)) err(`unit ${u.n}: confusable set uses untaught/unknown item ${id}`);
+    if (set.length < 3) err(`unit ${u.n}: confusable set too small: ${set.join(",")}`);
+  }
+  const qcheck = (c, where, strict) => {
+    if (!c.q || c.o?.length !== 4 || !(c.a >= 0 && c.a < 4) || !c.why) err(`unit ${u.n} ${where}: malformed question "${c.q?.slice(0, 40)}"`);
+    if (new Set(c.o).size !== c.o.length) err(`unit ${u.n} ${where}: duplicate options in "${c.q.slice(0, 40)}"`);
+    if (strict) for (const id of c.uses) if (!allowed(id)) err(`unit ${u.n} ${where}: uses untaught/unknown item ${id}`);
+    if (strict && !c.uses.length) err(`unit ${u.n} ${where}: scenario declares no items it uses`);
+  };
+  u.guess.forEach((c) => qcheck(c, "guess", false));
+  u.cases.forEach((c) => qcheck(c, "case", true));
+  // each unit needs enough distractor candidates
+  if (ITEMS.filter((i) => i.unit <= u.n).length < 4 && !u.application) err(`unit ${u.n}: fewer than 4 items available for options`);
+  // typable terms: alts must not be empty strings
+  for (const it of mine) if (it.alts && it.alts.some((a) => !a.trim())) err(`${it.id}: empty alternative`);
+}
+// sources
+for (const [k, s] of Object.entries(SOURCES)) {
+  if (!/^https:\/\//.test(s.url)) err(`source ${k}: bad url`);
+  if (!["read", "summary", "unread"].includes(s.status)) err(`source ${k}: bad status`);
+  if (!UNITS.some((u) => u.sources.includes(k)) && k !== "dunlosky") err(`source ${k}: not used by any unit`);
+}
+// html/links: every file referenced by index.html exists
+const html = isNode ? fs.readFileSync(new URL("../public/index.html", import.meta.url), "utf8") : await (await fetch(new URL("../public/index.html", import.meta.url))).text();
+for (const m of html.matchAll(/(?:src|href)="((?:css|js)\/[^"]+)"/g)) {
+  const u = new URL("../public/" + m[1], import.meta.url);
+  const ok = isNode ? fs.existsSync(u) : (await fetch(u)).ok;
+  if (!ok) err(`index.html references missing file ${m[1]}`);
+}
+// lesson HTML: balanced basic tags
+for (const u of UNITS) for (const t of ["p", "table", "pre", "svg", "tr"]) {
+  const o = (u.lesson.match(new RegExp(`<${t}[\\s>]`, "g")) || []).length, c = (u.lesson.match(new RegExp(`</${t}>`, "g")) || []).length;
+  if (o !== c) err(`unit ${u.n}: unbalanced <${t}> (${o} open, ${c} close)`);
+}
+console.log(`${ITEMS.length} items, ${UNITS.length} units, ${Object.keys(SOURCES).length} sources checked.`);
+if (errs.length) { console.error("\nFAILED:\n- " + errs.join("\n- ")); if (isNode) process.exit(1); else throw new Error(errs.join(" | ")); }
+console.log("Content check passed.");
