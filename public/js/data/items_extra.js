@@ -78,13 +78,13 @@ export const EXTRA = [
   I(18, "jailbreak", "jailbreak", "A prompt crafted to make the model break its rules", "Picking the lock with words.", ["jailbreaks"]),
 
   // ---------- Unit 19: Operating and extending Claude Code (domain 3) ----------
-  I(19, "settings-precedence", "settings precedence", "Managed policy outranks user, project and local settings; deny rules cannot be overridden", "Policy on top, denies unbeatable.", ["configuration precedence", "config precedence"]),
+  I(19, "settings-precedence", "settings precedence", "Managed, then command line, local, project, user; permission lists merge and deny beats allow", "Policy on top, denies unbeatable.", ["configuration precedence", "config precedence"]),
   I(19, "settings-json", "settings.json", "Config file at user (~/.claude), project (.claude/) and local (settings.local.json) level", "Three drawers of settings.", ["settings"]),
   I(19, "perm-modes", "permission modes", "default, acceptEdits, plan, auto, dontAsk, bypassPermissions", "From cautious to reckless.", ["modes"]),
-  I(19, "headless", "headless mode", "Non-interactive Claude Code runs for scripts and CI", "No keyboard, no screen.", ["non-interactive", "print mode"]),
-  I(19, "plugin", "plugin", "A package bundling skills, agents, hooks and MCP config for distribution", "A suitcase of extensions.", ["plugins"]),
+  I(19, "headless", "headless mode", "claude -p runs non-interactively; --output-format json, --allowedTools, --permission-mode", "No keyboard, no screen.", ["non-interactive", "print mode"]),
+  I(19, "plugin", "plugin", "Bundle of skills, agents, hooks, MCP servers; .claude-plugin/plugin.json; shared via a marketplace", "A suitcase of extensions.", ["plugins"]),
   I(19, "rules-file", "rules files", "Topic files in .claude/rules/, optionally scoped to paths with paths: frontmatter", "House rules per folder.", ["rules", ".claude/rules"]),
   I(19, "slash-command", "custom slash command", "A reusable prompt invoked as /name; now merged into skills", "A shortcut key for a prompt.", ["slash command", "slash commands", "custom command"]),
-  I(19, "extension-choice", "choosing an extension", "Skill: reusable how-to; hook: must-happen; subagent: isolated worker; rule: always-on guidance", "Match the tool to the need."),
-  I(19, "ci-integration", "CI integration", "Run Claude Code headless in pipelines (e.g. GitHub Actions) with scoped permissions", "A robot colleague in the pipeline.", ["ci", "github actions"]),
+  I(19, "extension-choice", "choosing an extension", "CLAUDE.md: facts; skill: how-to; hook: every time; subagent: isolated worker; plugin: package them", "Match the tool to the need."),
+  I(19, "ci-integration", "CI integration", "Headless runs in pipelines: anthropics/claude-code-action@v1, @claude trigger, API-key secret", "A robot colleague in the pipeline.", ["ci", "github actions"]),
 ];

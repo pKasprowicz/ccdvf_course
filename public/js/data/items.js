@@ -118,13 +118,13 @@ const CORE = [
   I(11, "claude-md", "CLAUDE.md", "Markdown file of persistent instructions that Claude Code loads each session", "The project's standing orders.", ["claude.md", "claudemd"]),
   I(11, "cm-scopes", "CLAUDE.md scopes", "Managed, user (~/.claude), project (./CLAUDE.md), local (CLAUDE.local.md); concatenated broad to specific", "Layers add up; they do not replace each other."),
   I(11, "cm-import", "@import", "A line such as @path/to/file inside CLAUDE.md pulls that file in (up to four hops)", "An @ is a staple.", ["@path", "import", "imports", "@ import"]),
-  I(11, "hook", "hook", "A command Claude Code runs automatically on events; configured in settings.json", "A tripwire that runs your script.", ["hooks"]),
+  I(11, "hook", "hook", "Runs on lifecycle events (command, http, prompt, agent types); exit code 2 blocks; set in settings or plugins", "A tripwire that runs your script.", ["hooks"]),
   I(11, "pretooluse", "PreToolUse", "Hook event before a tool runs; can deny it with permissionDecision", "The bouncer before the tool enters.", ["pre tool use", "pretooluse hook"]),
-  I(11, "subagent", "subagent", "A Markdown file in .claude/agents/ with its own context window and system prompt", "A specialist with a separate notebook.", ["subagents", "sub-agent"]),
+  I(11, "subagent", "subagent", "A Markdown file in .claude/agents/ with its own context and system prompt; only its final report returns", "A specialist with a separate notebook.", ["subagents", "sub-agent"]),
   I(11, "skill", "skill", "A folder with SKILL.md; only name and description load at start, the body loads when used", "A cookbook index first, the recipe on demand.", ["skills", "skill.md", "agent skill"]),
   I(11, "perm-order", "permission rule order", "Rules are checked deny, then ask, then allow; the first match wins", "Deny beats Ask beats Allow.", ["deny ask allow", "deny, ask, allow", "deny then ask then allow"]),
   I(11, "plan-mode", "plan mode", "A permission mode where Claude explores read-only before proposing any change", "Look before you leap.", ["plan"]),
-  I(11, "mcp-add", "claude mcp add", "CLI command that registers an MCP server (--transport http <name> <url>, or -- <cmd> for stdio)", "Plug in from the shell.", ["claude mcp add"]),
+  I(11, "mcp-add", "claude mcp add", "Registers an MCP server: --transport http <name> <url> or -- <cmd> for stdio; scopes local (default), project, user", "Plug in from the shell.", ["claude mcp add"]),
   I(11, "mcp-json", ".mcp.json", "Project-root file that shares MCP servers with the team (project scope; needs approval)", "The team's wiring diagram.", ["mcp.json", ".mcp.json file"]),
 
   // ---------- Unit 12: Safety and trust ----------
