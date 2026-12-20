@@ -6,6 +6,12 @@ All notable changes to this course. Versions follow [Semantic Versioning 2.0.0](
 
 See `TODO.md` for planned work.
 
+## [1.2.0] - 2026-12-20
+
+### Added
+- Mock exam (`#/mock`): 70 questions in 120 minutes, split across the eight domains by the exam weights (12, 14, 6, 7, 8, 10, 6, 7). Flagging, a question palette, keyboard shortcuts, resume after reload (deadline stored), auto-submit at 120 minutes, and a results page with a per-domain score and the missed questions with explanations. Prefers questions not seen in earlier mocks. State is stored apart from course progress.
+- `tools/test-mock.mjs` (16 tests): quotas, draw, grading and clock; runs in CI.
+
 ## [1.1.0] - 2026-12-20
 
 ### Added

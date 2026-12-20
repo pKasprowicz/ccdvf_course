@@ -22,12 +22,17 @@ Push to the default branch. `.gitlab-ci.yml` runs the content check and schedule
     node tools/check.mjs            # items, units, taught-only items, sources, files
     TZ=Europe/Warsaw node tools/test-schedule.mjs   # scheduling on a simulated clock (also run with other TZ values)
 
-Both files also run in a browser console (`await import('/tools/check.mjs')` from a server rooted at the project).
+    node tools/test-mock.mjs        # mock exam logic: weighted draw, grading, clock
+
+All three files also run in a browser console (`await import('/tools/check.mjs')` from a server rooted at the project).
 
 ## Editing content
 - Items: `public/js/data/items.js`. Units, lessons, questions: `public/js/data/units.js`. Sources and their verification status: `public/js/data/sources.js`.
 - Scenario questions must list `uses: [item ids]`; the check fails if a unit uses an item taught later. A question may carry a sixth argument, `art`, a string shown as a preformatted trace, config or log above the options.
 - Facts that change (models, prices, defaults, spec revisions) are dated 2026-12-20. Re-verify against the sources page before relying on them.
+
+## Mock exam
+`#/mock` is a 70-question, 120-minute practice run with the number of questions per domain set by the exam weights (12/14/6/7/8/10/6/7 for domains 1 to 8). It draws from the course's multiple-choice questions, prefers ones not seen in an earlier mock, allows flagging and going back, resumes after a reload (the deadline is stored, not a countdown), and ends in a per-domain score and a list of missed questions. Its state lives under its own storage key, `ccdvf.mock.v1`, and is not part of progress export. It reports percent correct only: the guide does not publish how raw answers map to the 720-of-1000 pass mark.
 
 ## Hands-on lab
 

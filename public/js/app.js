@@ -7,6 +7,7 @@ import { SKILLS } from "./data/skills.js";
 import { coverage } from "./coverage.js";
 import * as S from "./schedule.js";
 import { VERSION } from "./version.js";
+import { mockPage } from "./mock_ui.js";
 
 /* ---------- helpers ---------- */
 const now = () => window.__now ?? Date.now(); // tests can simulate the clock
@@ -204,7 +205,7 @@ function route() {
   const badge = document.getElementById("duebadge"); if (badge) { badge.textContent = due; badge.hidden = !due; }
   document.querySelectorAll("nav a").forEach((l) => l.classList.toggle("on", l.getAttribute("href") === `#/${a || ""}`));
   try {
-    if (a === "unit") unitPage(+b, c); else if (a === "review") reviewPage(); else if (a === "tests") testsPage(b); else if (a === "progress") progressPage(); else if (a === "blueprint") blueprintPage(); else if (a === "lab") labPage(); else if (a === "method") methodPage(); else if (a === "sources") sourcesPage(); else homePage();
+    if (a === "unit") unitPage(+b, c); else if (a === "review") reviewPage(); else if (a === "tests") testsPage(b); else if (a === "mock") mockPage({ app, esc, now, go }, b); else if (a === "progress") progressPage(); else if (a === "blueprint") blueprintPage(); else if (a === "lab") labPage(); else if (a === "method") methodPage(); else if (a === "sources") sourcesPage(); else homePage();
   } catch (e) { app.innerHTML = `<div class="card"><h2>Something broke</h2><pre>${esc(e.stack || e)}</pre></div>`; console.error(e); }
   window.scrollTo(0, 0);
 }

@@ -1,11 +1,11 @@
 {
   "name": "ccdvf-course",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "check": "node tools/check.mjs",
-    "test": "node tools/test-schedule.mjs",
+    "test": "node tools/test-schedule.mjs && node tools/test-mock.mjs",
     "test:tz": "cross-env TZ=Europe/Warsaw node tools/test-schedule.mjs",
     "serve": "python -m http.server 8080 --directory public"
   }

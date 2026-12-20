@@ -10,6 +10,7 @@ check:
     - TZ=Europe/Warsaw node tools/test-schedule.mjs
     - TZ=America/New_York node tools/test-schedule.mjs
     - TZ=UTC node tools/test-schedule.mjs
+    - node tools/test-mock.mjs
   rules:
     - if: $CI_COMMIT_BRANCH
 

@@ -25,7 +25,11 @@ The Blueprint page lists these; the check counts scenario questions per exam-gui
 ## 3. Make practice resemble the exam
 
 - [x] Artifact-based scenarios added in 1.1.0: 17 questions show a trace, config file, request body, error log, usage table or code excerpt (the `art` field). Add more: the exam guide describes this style as its core, and 17 of 139 scenario questions is still a small share. Missing kinds: a longer multi-turn trace (20+ lines), a `.mcp.json`, a hook configuration, a prompt with a regression table, an Agent SDK loop with a result message.
-- [ ] **Add a full-length mock.** The exam is 70 questions in 120 minutes. The final test has 40 questions. Add a 70-question timed test drawn across domains in proportion to the exam weights, with a per-domain score report.
+- [x] Mock exam added in 1.2.0: 70 questions, 120 minutes, weighted by domain, with a per-domain report. Improve it:
+  - The pool is 195 questions that also appear in unit practice, so scores overstate readiness. Write a separate set of mock-only questions (at least 2x the 70 needed) and stop drawing from the unit questions.
+  - Questions are mapped to a domain by the skills their items belong to, falling back to the unit's domain. 61 of 195 have no `uses` and use the fallback; review the mapping.
+  - Show the mock history on the Progress page and include it in progress export (it is stored separately under `ccdvf.mock.v1`).
+  - The real exam has 10 unscored items among the 70; the mock scores all 70.
 - [ ] Show per-domain accuracy on the Progress page so a learner can see which exam domain is weakest, not only which unit.
 
 ## 4. Verification debt

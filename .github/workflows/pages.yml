@@ -27,6 +27,7 @@ jobs:
       - run: TZ=Europe/Warsaw node tools/test-schedule.mjs
       - run: TZ=America/New_York node tools/test-schedule.mjs
       - run: TZ=UTC node tools/test-schedule.mjs
+      - run: node tools/test-mock.mjs
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
