@@ -77,11 +77,10 @@ const CORE = [
   I(7, "tool-result", "tool_result block", "Your reply to a tool_use: carries the tool_use_id, sent in a user message", "The receipt that matches the order number.", ["tool_result", "tool result"]),
   I(7, "client-tools", "client tools", "Tools your app executes: your own, or Anthropic-schema ones like bash, text_editor, memory", "Your kitchen, your cooking.", ["client tool", "client-executed tools"]),
   I(7, "server-tools", "server tools", "Tools Anthropic runs (web_search, web_fetch, code_execution, tool_search); you send no tool_result", "Anthropic's kitchen: you only read the result.", ["server tool", "server-executed tools"]),
-  I(7, "agentic-loop", "agentic loop", "Repeat while stop_reason is tool_use: run the tools, append results, call again", "Ask, do, report, repeat.", ["tool loop", "agent loop", "tool use loop"]),
+  I(7, "agentic-loop", "agentic loop", "Repeat while stop_reason is tool_use: run tools, append results, call again; the SDK tool runner can do it", "Ask, do, report, repeat.", ["tool loop", "agent loop", "tool use loop", "tool runner", "tool_runner"]),
   I(7, "tool-choice", "tool_choice", "Controls tool calling: auto (default) or none; any / tool force a call, but are a 400 on Opus 5.5, Sonnet 5.5, Fable 5.1+", "The steering wheel for tool use.", ["tool choice"]),
   I(7, "parallel-tools", "parallel tool use", "Claude may emit several tool_use blocks in one turn; return all results together", "Several orders at once, one tray back.", ["parallel tool calls", "parallel tools"]),
-  I(7, "tool-runner", "tool runner", "SDK helper that runs the agentic loop for you", "Autopilot for the loop.", ["tool_runner", "toolrunner"]),
-  I(7, "no-text-after-result", "no text after tool_result", "Extra text right after tool results can cause empty end_turn replies; send only the results", "Hand over the receipts, do not chat."),
+  I(7, "no-text-after-result", "tool results in one message", "Return all tool_result blocks in one user message with no text before them; splitting hurts parallel calls and end_turn", "One envelope, no chat.", ["no text after tool_result", "parallel tool results"]),
 
   // ---------- Unit 8: Context and prompt caching ----------
   I(8, "prompt-caching", "prompt caching", "Reuses an already processed prompt prefix so repeat requests are cheaper and faster", "Do not re-read the whole manual every time.", ["caching", "prompt cache"]),
@@ -107,8 +106,7 @@ const CORE = [
 
   // ---------- Unit 10: Model Context Protocol ----------
   I(10, "mcp", "MCP", "Model Context Protocol: an open standard connecting AI applications to external tools and data", "USB-C for AI integrations.", ["model context protocol"]),
-  I(10, "mcp-host", "MCP host", "The AI application (e.g. Claude Code) that coordinates one or more MCP clients", "The laptop with the ports.", ["host"]),
-  I(10, "mcp-client", "MCP client", "Component inside the host that keeps one connection to one MCP server", "One cable per device.", ["client"]),
+  I(10, "mcp-host", "MCP host and client", "The host (e.g. Claude Code) is the AI application; it runs one client per server, each holding one connection", "The laptop with a cable per device.", ["host", "client", "mcp client", "mcp-client", "mcp host"]),
   I(10, "mcp-server", "MCP server", "A program that provides context (tools, resources, prompts), locally or remotely", "The device you plug in.", ["server"]),
   I(10, "mcp-tools", "MCP tools", "Executable functions the model can invoke (discovered with tools/list, run with tools/call)", "Verbs: things Claude can do.", ["tools"]),
   I(10, "mcp-resources", "MCP resources", "Data sources that give the AI application contextual information", "Nouns: things Claude can read.", ["resources"]),
@@ -119,23 +117,22 @@ const CORE = [
 
   // ---------- Unit 11: Claude Code ----------
   I(11, "claude-md", "CLAUDE.md", "Markdown file of persistent instructions that Claude Code loads each session", "The project's standing orders.", ["claude.md", "claudemd"]),
-  I(11, "cm-scopes", "CLAUDE.md scopes", "Managed, user (~/.claude), project (./CLAUDE.md), local (CLAUDE.local.md); concatenated broad to specific", "Layers add up; they do not replace each other."),
+  I(11, "cm-scopes", "CLAUDE.md scopes", "Managed, user, project and local CLAUDE.md files are all loaded and concatenated, broad to specific; CLAUDE.local.md last", "Layers add up; they do not replace each other.", ["claude.md load order"]),
   I(11, "cm-import", "@import", "A line such as @path/to/file inside CLAUDE.md pulls that file in (up to four hops)", "An @ is a staple.", ["@path", "import", "imports", "@ import"]),
   I(11, "hook", "hook", "Runs on lifecycle events (command, http, prompt, agent types); exit code 2 blocks; set in settings or plugins", "A tripwire that runs your script.", ["hooks"]),
   I(11, "pretooluse", "PreToolUse", "Hook event before a tool runs; can deny it with permissionDecision", "The bouncer before the tool enters.", ["pre tool use", "pretooluse hook"]),
-  I(11, "subagent", "subagent", "A Markdown file in .claude/agents/ with its own context and system prompt; only its final report returns", "A specialist with a separate notebook.", ["subagents", "sub-agent"]),
-  I(11, "skill", "skill", "A folder with SKILL.md; only name and description load at start, the body loads when used", "A cookbook index first, the recipe on demand.", ["skills", "skill.md", "agent skill"]),
+  I(11, "subagent", "subagent", "A Markdown file in .claude/agents/ (name, description) with its own context and prompt; only its final report returns", "A specialist with a separate notebook.", ["subagents", "sub-agent", "subagent file", "agents directory", ".claude/agents"]),
+  I(11, "skill", "skill", "A directory with SKILL.md (~/.claude/skills or .claude/skills); only name and description load first, the body when used", "A cookbook index first, the recipe on demand.", ["skills", "skill.md", "agent skill", "slash command", "slash commands", "custom command", "skill directory"]),
   I(11, "perm-order", "permission rule order", "Rules are checked deny, then ask, then allow; the first match wins", "Deny beats Ask beats Allow.", ["deny ask allow", "deny, ask, allow", "deny then ask then allow"]),
-  I(11, "plan-mode", "plan mode", "A permission mode where Claude explores read-only before proposing any change", "Look before you leap.", ["plan"]),
   I(11, "mcp-add", "claude mcp add", "Registers an MCP server: --transport http <name> <url> or -- <cmd> for stdio; scopes local (default), project, user", "Plug in from the shell.", ["claude mcp add"]),
   I(11, "mcp-json", ".mcp.json", "Project-root file that shares MCP servers with the team (project scope; needs approval)", "The team's wiring diagram.", ["mcp.json", ".mcp.json file"]),
 
   // ---------- Unit 12: Safety and trust ----------
   I(12, "prompt-injection", "prompt injection", "Untrusted text that tries to give the model new instructions", "A forged note slipped into the boss's inbox.", ["injection"]),
-  I(12, "indirect-injection", "indirect injection", "Injection hidden in data the model reads: a web page, an email, a tool result", "The trap is in the document, not the chat.", ["indirect prompt injection"]),
+  I(12, "indirect-injection", "indirect injection", "Direct: the user attacks. Indirect: injection hidden in data the model reads (page, email, tool result) while the user is trusted", "The trap is in the document, not the chat.", ["indirect prompt injection", "threat models", "direct vs indirect"]),
   I(12, "least-privilege", "least privilege", "Give the agent and its tools only the access the task needs", "A key for one door, not the master key.", ["principle of least privilege"]),
   I(12, "human-consent", "human approval", "Require explicit user consent before risky tool calls (the MCP spec says hosts must obtain it)", "A human signs the dangerous forms.", ["human in the loop", "human-in-the-loop", "consent", "user consent"]),
-  I(12, "untrusted-data", "separate data from instructions", "Deliver untrusted content as a tool_result (JSON-encoded), say where it came from, and state the policy", "Quarantine the strangers' mail."),
+  I(12, "untrusted-data", "separate data from instructions", "Deliver untrusted content as a tool_result and state a policy to report embedded instructions, never follow them", "Quarantine the strangers' mail.", ["untrusted content policy"]),
   I(12, "no-secrets", "no secrets in prompts", "Never put credentials in a system prompt: prompts can leak", "Whatever is in the prompt can come out.", ["prompt leak", "no secrets"]),
 ];
 

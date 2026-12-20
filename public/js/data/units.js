@@ -142,7 +142,7 @@ const BASE = [
       Q("Who executes a user-defined tool such as get_weather?", ["Anthropic's servers", "Claude itself", "Your application code", "The SDK, automatically, always"], 2, "Client tools are executed by your app; Claude only emits a tool_use request."),
       Q("Where does the result of a tool call go?", ["Into the system field", "A tool_result block in a user message", "A new assistant prefill", "The usage field"], 1, "Results return as tool_result blocks in a user message with the matching tool_use_id."),
     ],
-    sets: [["client-tools", "server-tools", "tool-choice", "tool-runner"], ["tool-definition", "tool-use-block", "tool-result", "parallel-tools"]],
+    sets: [["client-tools", "server-tools", "tool-choice", "agentic-loop"], ["tool-definition", "tool-use-block", "tool-result", "parallel-tools"]],
     cases: [
       Q("Claude returns two tool_use blocks in one turn. You should:", ["Run only the first", "Run both and return both results in one user message", "Ask Claude to repeat", "Ignore stop_reason"], 1, "Parallel tool use: answer all calls together.", ["parallel-tools", "tool-result", "tool-use-block"]),
       Q("You use web_search (server tool). Do you send a tool_result?", ["Yes, always", "No: Anthropic runs it and returns the result blocks", "Only in streaming", "Only with tool_choice any"], 1, "Server tools run on Anthropic's side.", ["server-tools", "client-tools"]),
@@ -198,11 +198,11 @@ const BASE = [
       Q("In MCP, which component lives inside the AI application and holds one connection to one server?", ["Host", "Client", "Resource", "Transport"], 1, "The host creates one client per server."),
       Q("Which transport runs a server as a local subprocess?", ["Streamable HTTP", "stdio", "HTTP+SSE", "WebSocket"], 1, "stdio: the client launches the server and talks over stdin/stdout."),
     ],
-    sets: [["mcp-host", "mcp-client", "mcp-server", "mcp"], ["mcp-tools", "mcp-resources", "mcp-prompts", "mcp-connector"], ["stdio", "streamable-http", "mcp-connector", "mcp-server"]],
+    sets: [["mcp-host", "mcp-server", "mcp"], ["mcp-tools", "mcp-resources", "mcp-prompts", "mcp-connector"], ["stdio", "streamable-http", "mcp-connector", "mcp-server"]],
     cases: [
       Q("You want Claude to read a company wiki page as context, not run an action. Which primitive?", ["Tool", "Resource", "Transport", "Client"], 1, "Resources provide contextual data.", ["mcp-resources", "mcp-tools"]),
       Q("A remote, shared MCP server over the network. Preferred transport?", ["stdio", "Streamable HTTP", "Local pipe", "Prefill"], 1, "Remote servers use Streamable HTTP.", ["streamable-http", "stdio", "mcp-server"]),
-      Q("You call the Messages API and want it to reach a remote MCP server without writing a client. Use:", ["The MCP connector", "A stdio transport", "A subagent", "Token counting"], 0, "The MCP connector connects the API to remote servers directly.", ["mcp-connector", "mcp-client"]),
+      Q("You call the Messages API and want it to reach a remote MCP server without writing a client. Use:", ["The MCP connector", "A stdio transport", "A subagent", "Token counting"], 0, "The MCP connector connects the API to remote servers directly.", ["mcp-connector", "mcp-host"]),
     ],
   },
   {
@@ -215,7 +215,7 @@ const BASE = [
       Q("Rules say Bash(git push *) is in both allow and deny. What happens to git push origin main?", ["Allowed", "Denied", "Asks every time", "Depends on file order"], 1, "Deny is evaluated first; the first match wins."),
       Q("Which loads its full body into context only when used?", ["CLAUDE.md", "A skill", "A hook", "An @import"], 1, "Skills use progressive disclosure: only name and description are loaded up front."),
     ],
-    sets: [["claude-md", "cm-scopes", "cm-import", "mcp-json"], ["hook", "pretooluse", "subagent", "skill"], ["perm-order", "plan-mode", "mcp-add", "mcp-json"]],
+    sets: [["claude-md", "cm-scopes", "cm-import", "mcp-json"], ["hook", "pretooluse", "subagent", "skill"], ["perm-order", "perm-modes", "mcp-add", "mcp-json"]],
     cases: [
       Q("You must block every 'rm -rf' call before it runs, deterministically. Use:", ["A CLAUDE.md sentence", "A PreToolUse hook that denies it", "Plan mode only", "A skill"], 1, "Hooks run code at fixed points; CLAUDE.md is only guidance.", ["pretooluse", "hook", "claude-md"]),
       Q("The team should share an MCP server config in git. Where?", ["~/.claude.json", ".mcp.json at the project root", "CLAUDE.local.md", "A hook"], 1, "Project scope uses .mcp.json.", ["mcp-json", "mcp-add"]),

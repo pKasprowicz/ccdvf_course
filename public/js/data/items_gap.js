@@ -34,24 +34,15 @@ export const GAP = [
   I(22, "cc-clear", "/clear", "Starts a new conversation with empty context (aliases /reset, /new); a name labels the old one in /resume", "Wipe the desk.", ["clear"]),
   I(22, "cc-compact", "/compact", "Summarises the conversation so far to free context while continuing it; /context shows what fills the window", "Shrink the desk, keep the work.", ["compact", "/context"]),
   I(22, "cc-resume", "--continue and --resume", "claude --continue resumes the latest session in this directory; claude --resume picks from a list; /resume works inside", "Pick up where you left.", ["--continue", "--resume", "continue", "resume"]),
-  I(22, "cc-rewind", "/rewind", "Rewinds the conversation and/or code to an earlier point (aliases /checkpoint, /undo)", "Time machine for a session.", ["rewind", "checkpoint"]),
-  I(22, "cc-branch-fork", "/branch and /fork", "/branch branches the current conversation (return via /resume); /fork copies it into a new background session", "Two roads from one fork.", ["branch", "fork"]),
-  I(22, "cc-init-memory", "/init and /memory", "/init creates a CLAUDE.md guide; /memory edits CLAUDE.md files and auto memory", "Write the handbook, edit the notes.", ["init", "memory"]),
-  I(22, "cc-md-concat", "CLAUDE.md concatenation", "Managed, user, project and local files are all loaded and concatenated, not overridden; CLAUDE.local.md comes last", "Everything stacks; nothing replaces.", ["claude.md load order"]),
-  I(22, "cc-skill-dir", "skill directory", "A skill is a directory with SKILL.md (YAML frontmatter plus markdown): ~/.claude/skills personal, .claude/skills project", "A folder with a recipe card.", ["skill.md", "SKILL.md"]),
-  I(22, "cc-skill-vs-hook", "skill vs hook guarantee", "Skill guidance may be ignored; a rule that must always hold belongs in a hook, not a skill", "Advice versus a locked door."),
-  I(22, "cc-agent-file", "subagent file", "A markdown file in .claude/agents/ with name and description frontmatter; tools and model are optional", "A job description on paper.", ["agents directory", ".claude/agents"]),
+  I(22, "cc-rewind", "/rewind vs /branch", "/rewind goes back to an earlier point; /branch or /fork keeps the original and continues a copy", "Time machine, or two roads from one fork.", ["rewind", "checkpoint", "branch", "fork", "undo", "/rewind", "/branch", "/fork"]),
 
   // ---------- Unit 23: metrics, judge calibration, cost arithmetic (domains 4 and 5) ----------
   I(23, "precision", "precision", "Of the cases flagged positive, the share that truly were positive; it falls when the system flags too much", "Of my alarms, how many were real?"),
   I(23, "recall", "recall", "Of all truly positive cases, the share the system found; it falls when the system misses cases", "Of the real fires, how many did I catch?"),
   I(23, "metric-fit", "metric chosen by error cost", "Accuracy hides which mistakes happen; pick precision or recall by whether a false alarm or a miss costs more", "Count the mistake that hurts.", ["accuracy trap"]),
   I(23, "behavioral-check", "behavioural check", "A pass/fail test of something observable (tool called, schema valid, refusal given), not similarity to a reference", "Did it do the thing?", ["behavioral check"]),
-  I(23, "judge-labels", "human-labelled calibration set", "Score a sample with humans and with the LLM judge; trust the judge only where their labels agree", "Check the referee against the rulebook.", ["judge calibration"]),
-  I(23, "case-compare", "per-case regression comparison", "Run the same golden set on the old and new model ID and compare case by case, not only the average", "Averages hide the swap.", ["per case comparison"]),
   I(23, "cache-break-even", "cache break-even", "A 5-minute write costs 1.25x input and a read 0.1x, so a single reuse already beats not caching", "One reuse pays for the write.", ["break even"]),
   I(23, "cost-bucket", "dominant cost driver", "Split spend into uncached input, cache writes, cache reads and output; fix the biggest bucket first", "Find the leak before the patch.", ["cost driver"]),
-  I(23, "batch-fit", "batch fit", "Batch halves the price of work that can wait up to 24 hours; it cannot speed up interactive requests", "Cheap, not fast."),
   I(23, "output-budget", "output budget sizing", "max_tokens caps thinking and answer together: size it to the longest valid answer plus thinking, not the model maximum", "Room for thought and speech.", ["max_tokens sizing"]),
 
   // ---------- Unit 24: Agent SDK definitions, tools, hooks (domain 1) ----------
@@ -67,23 +58,17 @@ export const GAP = [
   I(24, "hook-on-failure", "hook onFailure block", "With onFailure 'block' a crashed hook callback blocks the action instead of letting it run", "If the guard faints, the gate stays shut.", ["onfailure"]),
 
   // ---------- Unit 26: defending agents against injection and leaks (domains 7 and 1) ----------
-  I(26, "threat-models", "two injection threat models", "Direct: the user attacks. Indirect: the user is trusted but third-party content (page, email, tool result) carries the attack", "Who is holding the pen?", ["direct vs indirect"]),
   I(26, "tool-result-only", "untrusted content in tool results", "Deliver third-party content inside tool_result blocks, never in the system prompt or plain user text", "Strangers' words go in the strangers' box.", ["tool_result placement"]),
-  I(26, "label-source", "label the source", "Say in the tool description or result what the content is and where it came from, e.g. an email from an unknown sender", "A label on the parcel.", ["source labelling"]),
-  I(26, "json-encode", "JSON-encode untrusted strings", "Wrap third-party text in a JSON object; escaping gives clear delimiters so it cannot break out into instructions", "A sealed envelope, not loose text.", ["json encoding"]),
+  I(26, "json-encode", "mark untrusted content", "Wrap third-party text in JSON and say what it is and where it came from, so it cannot break out into instructions", "A sealed, labelled envelope.", ["json encoding", "label the source", "source labelling", "json-encode untrusted strings"]),
   I(26, "own-instr-placement", "your instructions go in a user turn", "Do not put your own instructions in tool results (they may be ignored as injection); send them in a user turn after the result", "Orders go on your desk, not in the parcel.", ["instructions placement"]),
-  I(26, "untrusted-policy", "untrusted-content policy", "System prompt states tool and document content is untrusted data: report embedded instructions to the user, never follow them", "Report the note, do not obey it.", ["untrusted content policy"]),
   I(26, "screen-tool-output", "screen tool outputs", "A small model classifies raw tool output (structured outputs) before it is returned; a refusal stop_reason counts as suspect", "A guard at the mailroom.", ["injection screen", "harmlessness screen"]),
   I(26, "repeat-offender", "respond to repeat offenders", "Users who keep triggering the same refusal get a policy warning, then throttling or a ban", "Warn, then limit.", ["throttle abusers"]),
   I(26, "leak-monitor-first", "prompt leak: monitor first", "Try output screening and post-processing (regex, keywords) before leak-proofing prompts; no method is foolproof", "Catch it on the way out.", ["prompt leak"]),
   I(26, "leak-minimise", "keep secrets out of the prompt", "Leave out proprietary detail Claude does not need; extra content weakens no-leak instructions and leak-proofing can hurt the task", "What is not there cannot leak.", ["avoid proprietary details"]),
-  I(26, "red-team-agent", "red-team your agent", "Before deploying, feed it documents, emails and tool outputs with planted injections and check the defences catch them", "Attack it before others do.", ["red teaming"]),
 
   // ---------- Unit 27: agent design and diagnosis (domain 1) ----------
   I(27, "aci-effort", "agent-computer interface (ACI)", "Treat tool docs and tests as an interface for the model: invest in them as much as in a human UI", "Design the cockpit for the pilot.", ["ACI", "agent computer interface"]),
   I(27, "poka-yoke", "poka-yoke your tools", "Change arguments so mistakes are hard to make, e.g. requiring absolute file paths after relative ones caused errors", "Make the wrong plug not fit.", ["poka yoke", "mistake-proof tools"]),
-  I(27, "tool-consolidate", "few thoughtful tools", "Build a few tools for high-impact workflows, not thin wrappers of every endpoint; consolidate multi-step work", "Fewer, sharper tools.", ["consolidate tools", "tool consolidation"]),
-  I(27, "tool-response", "high-signal tool responses", "Return meaningful fields (name, not uuid), offer concise vs detailed, paginate, and give actionable errors", "Answer the question, not the database.", ["response_format", "concise response"]),
   I(27, "delegation-brief", "delegation brief", "Each subagent needs an objective, output format, tool and source guidance and clear boundaries, or work is duplicated", "A job ticket, not a hint.", ["subagent brief"]),
   I(27, "effort-scaling", "scale effort in the prompt", "Embed rules in the orchestrator prompt that match subagent count and tool calls to query complexity", "Do not send fifty for a lookup.", ["scaling rules"]),
   I(27, "multi-agent-cost", "multi-agent cost and fit", "Anthropic's research system used about 15x chat tokens; poor fit for shared context, many dependencies, most coding", "Parallel breadth is bought with tokens.", ["multi-agent tradeoff"]),
@@ -103,7 +88,6 @@ export const GAP = [
   I(28, "enum-case", "enum capitalisation", "Structured outputs do not guarantee the capitalisation of enum values: compare case-insensitively and avoid case-only differences", "Same word, different cap.", ["enum case"]),
   I(28, "request-id-log", "log the request ID", "Every response carries a request-id header (also request_id in error bodies, _request_id in the Python SDK): log it for support", "The tracking number.", ["request_id", "request-id header"]),
   I(28, "retry-signals", "retry signals", "SDK retries twice by default and follows x-should-retry and retry-after; a spend-cap 429 keeps failing, so limit retries", "Obey the server's hints.", ["x-should-retry", "retry-after"]),
-  I(28, "tool-result-batch", "tool results in one message", "Return all tool_result blocks in one user message, before any text; separate messages teach Claude to stop calling in parallel", "One envelope for all replies.", ["parallel tool results"]),
 
   // ---------- Unit 29: prompting for long work, and effort and cost levers (domains 6 and 5) ----------
   I(29, "give-reason", "give the reason", "Explain why an instruction matters; context and motivation help Claude act on your goal, not just the letter", "Say why, not only what.", ["motivation in prompts", "explain why"]),

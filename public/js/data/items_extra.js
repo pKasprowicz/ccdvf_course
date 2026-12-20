@@ -31,8 +31,8 @@ export const EXTRA = [
   // ---------- Unit 15: Evaluation and debugging (domain 4) ----------
   I(15, "golden-set", "golden set", "Curated inputs with known-good outputs, used to measure quality", "The answer sheet you grade against.", ["golden dataset", "gold set"]),
   I(15, "llm-judge", "LLM-as-judge", "A model scores outputs against a rubric; prefer code grading when possible, a different grader model", "A model marks the exam.", ["llm as judge", "model grader"]),
-  I(15, "judge-calibration", "judge calibration", "Compare the judge's scores with human labels before trusting it", "Check the marker with a human marker.", ["calibration", "calibrated judge"]),
-  I(15, "regression-eval", "regression evaluation", "Re-run the eval after every prompt or model change to catch new breakage", "Did the fix break something old?", ["regression test", "regression tests", "regression"]),
+  I(15, "judge-calibration", "judge calibration", "Score a sample with humans and with the judge; trust the judge only where their labels agree", "Check the marker with a human marker.", ["calibration", "calibrated judge", "human-labelled calibration set"]),
+  I(15, "regression-eval", "regression evaluation", "Re-run the eval after every prompt or model change, comparing case by case so averages do not hide breakage", "Did the fix break something old?", ["regression test", "regression tests", "regression", "per case comparison"]),
   I(15, "trace", "trace", "The recorded sequence of requests, tool calls and results used to diagnose a failure", "The flight recorder.", ["traces", "agent trace"]),
   I(15, "under-acting", "under-acting", "Failure mode: the model stops early or skips a needed tool call or step", "Lazy, not wrong.", ["under acting"]),
   I(15, "context-loss", "context loss", "Failure mode: earlier instructions or facts are forgotten in a long session", "It forgot the first page.", ["lost context"]),
@@ -55,14 +55,13 @@ export const EXTRA = [
 
   // ---------- Unit 17: Tool design, MCP servers and choosing a mechanism (domain 8) ----------
   I(17, "tool-description", "tool description", "Main lever: 3-4+ sentences on what, when (and when not), parameter formats; input_examples help", "The manual Claude reads before pressing the button.", ["tool descriptions"]),
-  I(17, "response-shaping", "response shaping", "Return a minimal, actionable result to the model, not a raw dump", "Hand over the answer, not the archive.", ["shape tool results"]),
+  I(17, "response-shaping", "response shaping", "Return a minimal, actionable result: meaningful fields (name, not uuid), concise vs detailed, pagination, useful errors", "Hand over the answer, not the archive.", ["shape tool results", "response_format", "concise response"]),
   I(17, "actionable-error", "actionable tool error", "Return an error that names what was expected so Claude can recover", "An error that says how to fix itself.", ["structured error", "tool error"]),
   I(17, "execution-side", "execution side", "Decide whether a tool runs on the client (your code) or the server (Anthropic)", "Whose kitchen cooks it?", ["where tools run"]),
   I(17, "approval-pattern", "approval pattern", "Gate tools with side effects behind explicit user approval", "A human presses the red button.", ["approval", "approval gate"]),
-  I(17, "tool-set-size", "small, distinct tool set", "Few, clearly different tools select better than many overlapping ones", "Fewer, sharper tools."),
+  I(17, "tool-set-size", "small, distinct tool set", "Few, clearly different tools for high-impact workflows select better than many overlapping or thin endpoint wrappers", "Fewer, sharper tools.", ["consolidate tools", "tool consolidation"]),
   I(17, "mcp-auth", "MCP authentication", "Remote HTTP servers need auth; the API connector takes an OAuth token you obtain and refresh", "A network door needs a lock."),
-  I(17, "mech-builtin", "built-in tools", "Anthropic-maintained tools (bash, text editor, web search...); nothing to build", "Off the shelf."),
-  I(17, "mech-custom", "custom tools", "Your own functions: logic that lives in one application and that you maintain", "Made in-house.", ["custom tool"]),
+  I(17, "mech-builtin", "built-in vs custom tools", "Built-in: Anthropic-maintained (bash, text editor, web search); custom: your own functions that you maintain", "Off the shelf, or made in-house.", ["built-in tools", "custom tools", "custom tool"]),
   I(17, "mech-skill", "Skills (mechanism)", "Instructions and files loaded on demand: reusable know-how, not a live system connection", "A recipe card, not a phone line.", ["skills", "skill"]),
   I(17, "mech-mcp", "MCP servers (mechanism)", "A shared server any MCP host can use: one integration, many clients, maintained once", "One adapter, many laptops.", ["mcp", "mcp server"]),
 
@@ -73,18 +72,15 @@ export const EXTRA = [
   I(18, "env-separation", "environment separation", "Separate keys and workspaces for dev, staging and production", "Test keys must not open prod.", ["separate environments"]),
   I(18, "key-rotation", "key rotation", "Replace keys regularly and revoke leaked ones at once", "Change the locks on a schedule.", ["rotation", "rotate keys"]),
   I(18, "access-monitoring", "access monitoring", "Watch key usage for anomalies so abuse is caught early", "Read the meter."),
-  I(18, "guardrail-layers", "guardrail layering", "Several independent defences: prompt rules, input filters, hooks, permissions, approval", "Swiss-cheese: holes rarely line up.", ["layered guardrails", "layering"]),
+  I(18, "guardrail-layers", "guardrail layering", "Several independent defences: prompt rules, input filters, hooks, permissions, approval; red-team them before deploying", "Swiss-cheese: holes rarely line up.", ["layered guardrails", "layering", "red teaming", "red-team your agent"]),
   I(18, "deterministic-guardrail", "deterministic guardrail", "Code (a hook or permission rule) that blocks an action whatever the model says", "A locked door, not a polite sign.", ["deterministic guardrails"]),
   I(18, "jailbreak", "jailbreak", "A prompt crafted to make the model break its rules", "Picking the lock with words.", ["jailbreaks"]),
 
   // ---------- Unit 19: Operating and extending Claude Code (domain 3) ----------
-  I(19, "settings-precedence", "settings precedence", "Managed, then command line, local, project, user; permission lists merge and deny beats allow", "Policy on top, denies unbeatable.", ["configuration precedence", "config precedence"]),
-  I(19, "settings-json", "settings.json", "Config file at user (~/.claude), project (.claude/) and local (settings.local.json) level", "Three drawers of settings.", ["settings"]),
-  I(19, "perm-modes", "permission modes", "default, acceptEdits, plan, auto, dontAsk, bypassPermissions", "From cautious to reckless.", ["modes"]),
-  I(19, "headless", "headless mode", "claude -p runs non-interactively; --output-format json, --allowedTools, --permission-mode", "No keyboard, no screen.", ["non-interactive", "print mode"]),
+  I(19, "settings-precedence", "settings precedence", "Files at user, project and local level; precedence: managed, command line, local, project, user; deny beats allow", "Policy on top, denies unbeatable.", ["configuration precedence", "config precedence", "settings.json", "settings"]),
+  I(11, "perm-modes", "permission modes", "default, acceptEdits, plan (read-only exploration first), auto, dontAsk, bypassPermissions", "From cautious to reckless.", ["modes", "plan", "plan mode"]),
+  I(19, "headless", "headless mode", "claude -p runs non-interactively (--output-format json, --allowedTools); used in CI, e.g. claude-code-action@v1", "No keyboard, no screen.", ["non-interactive", "print mode", "ci", "github actions", "ci integration"]),
   I(19, "plugin", "plugin", "Bundle of skills, agents, hooks, MCP servers; .claude-plugin/plugin.json; shared via a marketplace", "A suitcase of extensions.", ["plugins"]),
   I(19, "rules-file", "rules files", "Topic files in .claude/rules/, optionally scoped to paths with paths: frontmatter", "House rules per folder.", ["rules", ".claude/rules"]),
-  I(19, "slash-command", "custom slash command", "A reusable prompt invoked as /name; now merged into skills", "A shortcut key for a prompt.", ["slash command", "slash commands", "custom command"]),
-  I(19, "extension-choice", "choosing an extension", "CLAUDE.md: facts; skill: how-to; hook: every time; subagent: isolated worker; plugin: package them", "Match the tool to the need."),
-  I(19, "ci-integration", "CI integration", "Headless runs in pipelines: anthropics/claude-code-action@v1, @claude trigger, API-key secret", "A robot colleague in the pipeline.", ["ci", "github actions"]),
+  I(19, "extension-choice", "choosing an extension", "CLAUDE.md: facts; skill: how-to (may be ignored); hook: must always hold; subagent: isolated worker; plugin: package", "Match the tool to the need."),
 ];

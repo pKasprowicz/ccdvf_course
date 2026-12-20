@@ -92,7 +92,7 @@ export const EXTRA_UNITS = [
       Q("Claude keeps passing a customer's name to a tool that needs an order ID. Most reliable fix?", ["Force tool_choice", "Rewrite the tool description with the ID format and an example", "Add a by-name tool", "Raise effort"], 1, "The description and schema guide how Claude fills arguments."),
       Q("Ten teams in different hosts need the same CRM integration. Which mechanism?", ["Each writes a custom tool", "One MCP server", "A skill file", "A system prompt"], 1, "A shared MCP server is maintained once and used by many hosts."),
     ],
-    sets: [["tool-description", "response-shaping", "actionable-error", "tool-set-size"], ["mech-builtin", "mech-custom", "mech-skill", "mech-mcp"], ["execution-side", "approval-pattern", "mcp-auth", "tool-choice"]],
+    sets: [["tool-description", "response-shaping", "actionable-error", "tool-set-size"], ["mech-builtin", "mech-skill", "mech-mcp"], ["execution-side", "approval-pattern", "mcp-auth", "tool-choice"]],
     cases: [
       Q("A tool returns a 2 MB JSON blob and the agent loses track. Improvement?", ["Return only the fields the task needs", "Raise max_tokens", "Add more tools", "Use prefill"], 0, "Shape responses: minimal and actionable.", ["response-shaping", "context-window"]),
       Q("A deploy tool must never run without a human yes. Add:", ["A system-prompt plea", "An approval pattern enforced outside the prompt", "More examples", "A stop sequence"], 1, "Gate side effects with explicit approval.", ["approval-pattern", "human-consent", "tool-definition"]),
@@ -126,10 +126,10 @@ export const EXTRA_UNITS = [
       Q("A team wants every developer to get the same Claude Code hook. Where is the natural place?", ["Local settings", "Project .claude/settings.json in git, or a plugin", "A chat message", "CLAUDE.local.md"], 1, "Project settings or a plugin distribute shared config."),
       Q("You need Claude Code to run in a CI job with no human. Which mode?", ["plan mode", "Headless (non-interactive) mode", "Skill mode", "Hook mode"], 1, "Headless runs are for scripts and CI."),
     ],
-    sets: [["settings-precedence", "settings-json", "perm-modes", "headless"], ["plugin", "rules-file", "slash-command", "extension-choice"], ["ci-integration", "headless", "plugin", "extension-choice"]],
+    sets: [["settings-precedence", "perm-modes", "headless"], ["plugin", "rules-file", "skill", "extension-choice"], ["headless", "plugin", "extension-choice"]],
     cases: [
-      Q("A repeatable 'release notes' prompt is typed daily. Best mechanism?", ["A subagent", "A custom slash command (skill)", "A hook", "A plugin only"], 1, "A repeatable prompt: slash command/skill.", ["slash-command", "extension-choice", "skill"]),
-      Q("Project settings allow a tool that managed policy denies. Result?", ["Allowed", "Denied: managed deny cannot be overridden", "Asks", "Random"], 1, "Managed policy and deny rules win.", ["settings-precedence", "perm-order", "settings-json"]),
+      Q("A repeatable 'release notes' prompt is typed daily. Best mechanism?", ["A subagent", "A custom slash command (skill)", "A hook", "A plugin only"], 1, "A repeatable prompt: slash command/skill.", ["skill", "extension-choice"]),
+      Q("Project settings allow a tool that managed policy denies. Result?", ["Allowed", "Denied: managed deny cannot be overridden", "Asks", "Random"], 1, "Managed policy and deny rules win.", ["settings-precedence", "perm-order"]),
       Q("You want guidance applied only to files under /api. Use:", ["CLAUDE.local.md", "A path-scoped rules file", "A hook", "A plugin"], 1, "Rules files can be scoped with paths: frontmatter.", ["rules-file", "claude-md"]),
     ],
   },
