@@ -28,4 +28,4 @@ Both files also run in a browser console (`await import('/tools/check.mjs')` fro
 
 ## Hands-on lab
 
-`#/lab` is an 8-step build-and-break exercise (a small refund agent in Python). Its code was not executed by the author: expect to fix SDK argument names against the docs.
+`#/lab` is an 8-step build-and-break exercise (a small refund agent in Python). Its code was checked offline against `anthropic` 2.23.0 with a mocked server, and the MCP server against `mcp` 1.30 and 2.4 (see the header of `public/js/data/lab.js`). It was never run against the live API, so model behaviour and each "done when" result are unconfirmed.

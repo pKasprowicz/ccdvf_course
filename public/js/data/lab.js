@@ -1,6 +1,6 @@
 // Hands-on lab: build, guard, evaluate and break one small tool-using agent in Python.
-// The exam guide recommends shipping at least one agent. The code below was NOT executed by the course author:
-// SDK argument names can differ by version, so treat error messages as part of the exercise and read the docs.
+// The exam guide recommends shipping at least one agent. Checked offline on 2026-12-20 against anthropic SDK 2.23.0 with a mocked server
+// (syntax, argument names, message flow). Never run against the live API by the author: model behaviour and each 'done when' result are unconfirmed.
 export const LAB = {
   title: "Lab: ship a small refund agent",
   minutes: 180,
@@ -19,8 +19,8 @@ resp = client.messages.create(
     messages=[{"role": "user", "content": "Say hello in five words."}],
 )
 print(resp.stop_reason, resp.usage)
-print(resp.content[0].text)   # content is a list of blocks: check the type before reading .text`,
-      done: "It prints end_turn and token counts. Then set max_tokens=5 and confirm stop_reason becomes max_tokens.",
+print(next((b.text for b in resp.content if b.type == "text"), "(no text block)"))   # Haiku 5.5 thinks by default: the first block can be thinking, so select by type`,
+      done: "It prints end_turn and token counts. Then set max_tokens=5 and confirm stop_reason becomes max_tokens and that there is no text block at all (thinking counts toward max_tokens).",
       q: "Why is checking stop_reason the first thing a robust client does?",
       a: "A reply cut at the limit looks complete. stop_reason tells you whether it ended normally, was truncated, wants a tool, or was refused.",
     },
@@ -113,7 +113,7 @@ def decide(ticket):
     messages.append({"role": "assistant", "content": resp.content})
     messages.append({"role": "user", "content": "Give your final decision as JSON."})
     final = client.messages.create(
-        model=MODEL, max_tokens=500, system=SYSTEM, tools=TOOLS, tool_choice={"type": "none"},
+        model=MODEL, max_tokens=2000, system=SYSTEM, tools=TOOLS, tool_choice={"type": "none"},
         messages=messages, output_config={"format": {"type": "json_schema", "schema": SCHEMA}})
     if final.stop_reason == "end_turn":      # a refusal or max_tokens may not match the schema
         try:
@@ -132,11 +132,12 @@ print(decide("Refund A300, it never came."))`,
     {
       id: "cache", title: "5. Prompt caching and reading the bill", domains: [5],
       goal: "Cache the stable prefix and prove it from the usage fields.",
-      code: `# Make SYSTEM long and stable: paste a realistic 3-5 page refund handbook after the policy.
+      code: `# Make SYSTEM long and stable. Placeholder handbook (replace with real text later); it must be identical on every call.
+HANDBOOK = "\n\nHandbook:\n" + "\n".join(f"Rule {i}: refunds follow the policy above; ask a human when unsure." for i in range(600))
 system_blocks = [{"type": "text", "text": SYSTEM + HANDBOOK, "cache_control": {"type": "ephemeral"}}]
 
 for i in range(2):
-    r = client.messages.create(model=MODEL, max_tokens=300, system=system_blocks, tools=TOOLS,
+    r = client.messages.create(model=MODEL, max_tokens=1500, system=system_blocks, tools=TOOLS,
                                messages=[{"role": "user", "content": "Where is order A300?"}])
     u = r.usage
     print(i, u.input_tokens, u.cache_creation_input_tokens, u.cache_read_input_tokens)`,
@@ -189,7 +190,10 @@ run_eval()`,
       id: "mcp", title: "8. Stretch: the same tool as an MCP server", domains: [8, 3],
       goal: "Expose get_order through MCP and call it from Claude Code, then add one deterministic control.",
       code: `# orders_server.py     (pip install "mcp"; check the MCP Python SDK quickstart, the API changes between versions)
-from mcp.server.fastmcp import FastMCP
+try:
+    from mcp.server.mcpserver import MCPServer as FastMCP   # mcp 2.x renamed FastMCP to MCPServer
+except ImportError:
+    from mcp.server.fastmcp import FastMCP                  # mcp 1.x
 mcp = FastMCP("orders")
 
 @mcp.tool()
