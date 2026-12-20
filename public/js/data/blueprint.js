@@ -1,0 +1,11 @@
+// Official blueprint (Exam Guide v1.1, effective 2026-12-07): domain weights and where this course covers them.
+export const BLUEPRINT = [
+  { n: 1, title: "Agents and Workflows", weight: 17, units: [7, 9, 16], skills: "workflow vs agent fit; Agent SDK, harnesses and hooks; diagnosing agent traces", gap: "Hands-on Agent SDK building is not simulated here: the guide recommends shipping one agent yourself." },
+  { n: 2, title: "Applications and Integration", weight: 20, units: [2, 3, 4, 13], skills: "Messages API mechanics, streaming events, stop reasons, error classes, Files API, config and model pinning", gap: "SDLC and CI configuration (settings.json, prompt versioning) is covered at vocabulary level only." },
+  { n: 3, title: "Claude Code", weight: 8, units: [11, 19], skills: "CLAUDE.md hierarchy, settings, permission modes, headless; skills, plugins, rules, hooks, subagents", gap: "Surfaces (desktop, IDE, web, mobile) and built-in commands are not covered." },
+  { n: 4, title: "Eval, Testing, and Debugging", weight: 10, units: [6, 15], skills: "golden sets, calibrated LLM-as-judge, regression evals, failure-mode diagnosis from traces", gap: "No hands-on eval harness: build a small one against a golden set." },
+  { n: 5, title: "Model Selection and Optimization", weight: 12, units: [1, 5, 8], skills: "tokens, context windows, sampling, adaptive thinking and effort, tiers, cost diagnosis, caching, batch", gap: "Release planning and quantifying cost impact need practice with real usage data." },
+  { n: 6, title: "Prompt and Context Engineering", weight: 15, units: [6, 14], skills: "context management, prompt revision, structured output and defensive parsing, grounding and citation", gap: "Retrieval (embeddings) is mentioned as a choice, not taught." },
+  { n: 7, title: "Security and Safety", weight: 8, units: [12, 18], skills: "prompt injection and jailbreak defence, deterministic guardrails, API key and credential handling", gap: "Key-management mechanics (workspaces, admin keys) were not re-read in the docs." },
+  { n: 8, title: "Tools and MCP", weight: 10, units: [7, 10, 17], skills: "tool design and response shaping, MCP servers and transports, choosing tools vs Skills vs MCP", gap: "Writing an MCP server is not covered; try the MCP quickstart." },
+];

@@ -2,7 +2,9 @@
 // Fields: unit (teaching unit), id, term (front), def (answer), aid (memory aid), alts (accepted typed answers; present => typable).
 const I = (unit, id, term, def, aid, alts) => ({ unit, id, term, def, aid, alts });
 
-export const ITEMS = [
+import { EXTRA } from "./items_extra.js";
+
+const CORE = [
   // ---------- Unit 1: How LLM APIs behave ----------
   I(1, "token", "token", "A chunk of text (a word piece): the unit the model reads, writes, is limited by and billed in", "Tokens are tickets: every word-piece you send or receive costs one.", ["tokens"]),
   I(1, "context-window", "context window", "The most tokens the model can hold in view at once (1M on the current models)", "The model's desk: whatever does not fit on it is invisible.", ["context", "context length", "context size"]),
@@ -134,4 +136,5 @@ export const ITEMS = [
   I(12, "no-secrets", "no secrets in prompts", "Never put credentials in a system prompt: prompts can leak", "Whatever is in the prompt can come out.", ["prompt leak", "no secrets"]),
 ];
 
+export const ITEMS = [...CORE, ...EXTRA];
 export const byId = Object.fromEntries(ITEMS.map((i) => [i.id, i]));

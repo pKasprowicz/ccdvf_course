@@ -1,6 +1,7 @@
 import { ITEMS, byId } from "./data/items.js";
 import { UNITS, unit } from "./data/units.js";
 import { SOURCES } from "./data/sources.js";
+import { BLUEPRINT } from "./data/blueprint.js";
 import * as S from "./schedule.js";
 
 /* ---------- helpers ---------- */
@@ -199,7 +200,7 @@ function route() {
   const badge = document.getElementById("duebadge"); if (badge) { badge.textContent = due; badge.hidden = !due; }
   document.querySelectorAll("nav a").forEach((l) => l.classList.toggle("on", l.getAttribute("href") === `#/${a || ""}`));
   try {
-    if (a === "unit") unitPage(+b, c); else if (a === "review") reviewPage(); else if (a === "tests") testsPage(b); else if (a === "progress") progressPage(); else if (a === "method") methodPage(); else if (a === "sources") sourcesPage(); else homePage();
+    if (a === "unit") unitPage(+b, c); else if (a === "review") reviewPage(); else if (a === "tests") testsPage(b); else if (a === "progress") progressPage(); else if (a === "blueprint") blueprintPage(); else if (a === "method") methodPage(); else if (a === "sources") sourcesPage(); else homePage();
   } catch (e) { app.innerHTML = `<div class="card"><h2>Something broke</h2><pre>${esc(e.stack || e)}</pre></div>`; console.error(e); }
   window.scrollTo(0, 0);
 }
@@ -222,9 +223,9 @@ function homePage() {
     <div class="tile ${due ? "warn" : ""}"><b>${due}</b><span>reviews due today</span></div>
     <div class="tile"><b>${streak}</b><span>day streak</span></div></section>
   <p class="next">${esc(S.describeNext(S.nextReview(state.items, VALID, now()), now()))}</p>
-  <section class="callout"><b>Scope and honesty.</b> The exam blueprint is Anthropic's to publish. Third-party prep sites describe CCDV-F as 8 domains (agents and workflows, application integration, Claude Code, model selection, prompt and context engineering, debugging, security, MCP and tools), but I could not retrieve the official guide, so treat that list as unconfirmed and check the official exam guide against this course. Every unit lists its sources and whether each page was read in full, summarised, or only listed in the docs index (see <a href="#/sources">Sources</a>). Figures are dated 2026-12-20.</section>
+  <section class="callout"><b>Aligned to the official guide.</b> Units 13 to 19 were added after reading the CCDV-F Exam Guide v1.1 (effective 2026-12-07): 70 questions (60 scored), 120 minutes, pass 720/1000, scenario-based. See the <a href="#/blueprint">blueprint map</a> for what is covered and what is not. The exam rewards applied judgment on traces, configs and error output, so this course teaches the vocabulary and mechanics: also build one small agent yourself, as the guide advises. Every unit lists its sources and whether each page was read in full, summarised, or only listed (see <a href="#/sources">Sources</a>). Figures are dated 2026-12-20.</section>
   <h2>Units</h2><div class="units">${UNITS.map((u) => { const s = Ur(u.n); return `<a class="unit ${s.done ? "done" : ""}" href="#/unit/${u.n}/${u.guess.length ? "guess" : "meet"}"><span class="num">${u.n}</span><span><b>${esc(u.title)}</b><small>${u.application ? "applies everything" : unitItems(u.n).length + " items"} \u00b7 ${u.minutes} min${s.best ? ` \u00b7 checkpoint ${s.best}/10` : ""}${s.practised && !s.done ? " \u00b7 practised" : ""}</small></span><span class="st">${s.done ? "\u2713" : ""}</span></a>`; }).join("")}</div>
-  <p class="row"><a class="btn" href="#/tests">Tests</a><a class="btn" href="#/progress">Progress map</a><a class="btn ghost" href="#/sources">Sources</a></p>`;
+  <p class="row"><a class="btn" href="#/blueprint">Exam blueprint map</a><a class="btn" href="#/tests">Tests</a><a class="btn" href="#/progress">Progress map</a><a class="btn ghost" href="#/sources">Sources</a></p>`;
 }
 
 /* ---------- unit page ---------- */
@@ -232,7 +233,7 @@ function unitPage(n, stage) {
   const u = unit(n); if (!u) return homePage();
   const stages = u.application ? STAGES_APP : STAGES.filter(([k]) => (k !== "guess" || u.guess.length) && (k !== "tell" || u.sets.length));
   stage = stage || stages[0][0];
-  const head = `<header class="uhead"><a href="#/">\u2190 All units</a><h1>Unit ${n}: ${esc(u.title)}</h1><p class="meta">${u.application ? "No new items" : unitItems(n).length + " new items"} \u00b7 about ${u.minutes} minutes</p>
+  const head = `<header class="uhead"><a href="#/">\u2190 All units</a><h1>Unit ${n}: ${esc(u.title)}</h1><p class="meta">${u.application ? "No new items" : unitItems(n).length + " new items"} \u00b7 about ${u.minutes} minutes${u.domain ? ` \u00b7 exam domain ${u.domain}` : ""}</p>
     <div class="stages">${stages.map(([k, l]) => `<a href="#/unit/${n}/${k}" class="${k === stage ? "on" : ""}">${l}</a>`).join("")}</div></header>`;
   const nextStage = (k) => { const i = stages.findIndex(([x]) => x === k); return stages[i + 1] ? `#/unit/${n}/${stages[i + 1][0]}` : "#/"; };
   const show = (html) => (app.innerHTML = head + html);
@@ -339,7 +340,7 @@ function startReviewRound() {
 }
 
 /* ---------- tests ---------- */
-const TESTS = [{ id: "A", title: "Level A: units 1-4 (API fundamentals)", units: [1, 4], n: 20 }, { id: "B", title: "Level B: units 5-8 (models, prompting, tools, caching)", units: [5, 8], n: 20 }, { id: "C", title: "Level C: units 9-12 (agents, MCP, Claude Code, safety)", units: [9, 12], n: 20 }, { id: "FINAL", title: "Final exam: everything, 40 questions", units: [1, 12], n: 40 }];
+const TESTS = [{ id: "A", title: "Level A: units 1-4 (API fundamentals)", units: [1, 4], n: 20 }, { id: "B", title: "Level B: units 5-8 (models, prompting, tools, caching)", units: [5, 8], n: 20 }, { id: "C", title: "Level C: units 9-12 (agents, MCP, Claude Code, safety)", units: [9, 12], n: 20 }, { id: "D", title: "Level D: units 13-16 (integration, context, evals, agents)", units: [13, 16], n: 20 }, { id: "E", title: "Level E: units 17-19 (tools, credentials, Claude Code)", units: [17, 19], n: 20 }, { id: "FINAL", title: "Final exam: everything, 40 questions", units: [1, MAXU], n: 40 }];
 function testsPage(id) {
   const t = TESTS.find((x) => x.id === id);
   if (t) return startTest(t);
@@ -371,6 +372,14 @@ function progressPage() {
   document.getElementById("copy").onclick = () => { navigator.clipboard?.writeText(code); document.getElementById("msg").textContent = "Copied."; };
   document.getElementById("merge").onclick = () => { try { const t = document.getElementById("imp").value.trim().replace(/^CCDVF1:/, ""); const o = JSON.parse(decodeURIComponent(escape(atob(t)))); state = { ...blank(), ...S.mergeProgress(state, o) }; save(); document.getElementById("msg").textContent = "Merged."; route(); } catch { document.getElementById("msg").textContent = "That code could not be read."; } };
   document.getElementById("reset").onclick = () => { if (confirm("Erase all progress in this browser?")) { state = blank(); save(); route(); } };
+}
+
+/* ---------- blueprint ---------- */
+function blueprintPage() {
+  const done = (n) => !!Ur(n).done;
+  app.innerHTML = `<h1>Exam blueprint map</h1><p>Source: Claude Certified Developer \u2013 Foundations Exam Guide v1.1, effective 2026-12-07 (<a href="${SOURCES.examguide.url}" target="_blank" rel="noopener">certification page</a>). 70 items (60 scored, 10 unscored), 120 minutes, scaled pass mark 720 of 1000, scenario-based multiple choice. Weights are approximate shares of scored items.</p>
+  <table class="t wide"><tr><th>Domain</th><th>Weight</th><th>Skills measured</th><th>Units</th><th>Honest gap</th></tr>${BLUEPRINT.map((d) => `<tr><td><b>${d.n}. ${esc(d.title)}</b></td><td>${d.weight}%</td><td>${esc(d.skills)}</td><td>${d.units.map((n) => `<a href="#/unit/${n}/meet">${n}${done(n) ? " \u2713" : ""}</a>`).join(", ")}</td><td>${esc(d.gap)}</td></tr>`).join("")}</table>
+  <section class="card"><h2>What the guide says to do</h2><ul><li>Self-assess against each objective in the blueprint.</li><li>Read the official docs for the Messages API, Claude Agent SDK, Managed Agents, Claude Code and MCP.</li><li>Build and ship at least one tool-using agent or workflow with custom tools or an MCP server, structured outputs, prompt caching, an evaluation against a golden set and deterministic guardrails.</li><li>Practise the sample questions in section 7 of the guide.</li></ul><p class="note">Exam content is confidential: this course contains no exam questions; all scenarios here are original.</p></section>`;
 }
 
 /* ---------- method + sources ---------- */

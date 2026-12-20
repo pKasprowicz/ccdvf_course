@@ -1,8 +1,9 @@
 // Units: lesson text, guess-first questions, confusable sets, and scenario ("use them") questions.
 // Scenario questions declare `uses` (item ids). tools/check.mjs fails the build if a unit uses an item taught later.
+import { EXTRA_UNITS } from "./units_extra.js";
 const Q = (q, o, a, why, uses = []) => ({ q, o, a, why, uses });
 
-export const UNITS = [
+const BASE = [
   {
     n: 1, title: "How LLM APIs behave", minutes: 15, sources: ["models", "messages", "hallucinations"],
     lesson: `<p>An LLM reads and writes <b>tokens</b>, not characters. Everything is measured in them: the <b>context window</b> (what the model can see at once), the <b>max output</b> (what one reply may contain) and the bill. Output tokens cost more than input tokens.</p>
@@ -235,7 +236,7 @@ export const UNITS = [
     ],
   },
   {
-    n: 13, title: "Real cases: put it all together", minutes: 30, sources: ["messages", "stop", "errors", "toolworks", "caching"], application: true,
+    n: 20, title: "Real cases: put it all together", minutes: 30, sources: ["messages", "stop", "errors", "toolworks", "caching"], application: true,
     lesson: `<p>No new items. Each case is a short realistic situation like the ones in the exam: read the evidence, name the cause, choose the fix. Spend a minute <i>predicting the cause before you read the options</i>: that is retrieval, and it is why this unit works.</p>`,
     guess: [],
     sets: [],
@@ -247,9 +248,14 @@ export const UNITS = [
       Q("Streaming a long answer ends with stop_reason 'max_tokens' and a half-written JSON. Choose:", ["Raise max_tokens or continue; do not parse yet", "Parse anyway", "Switch to Haiku", "Disable streaming"], 0, "Truncated output must not be parsed as complete.", ["sr-max-tokens", "streaming", "max-tokens-param"]),
       Q("Intermittent 529 plus occasional 429 on a launch day. Best client policy?", ["Fail fast", "Retry with backoff, honour retry-after, log request-id", "Rotate API keys", "Double max_tokens"], 1, "Both are transient: back off and retry.", ["err-529", "err-429", "retries", "request-id"]),
       Q("A hosted nightly job summarises 80k documents; nobody waits for results. Cheapest sound option?", ["Opus, high effort, streaming", "Message Batches with a small model", "Fable at max", "A loop with sleep"], 1, "Asynchronous batch is 50% off and fits non-urgent bulk work.", ["batch-api", "m-haiku", "m-sonnet"]),
+      Q("A support bot streams answers. Users sometimes get cut-off replies, and the logs show a 200 each time. What do you check first?", ["The API key", "Whether the handler reads stop_reason from message_delta and waits for message_stop", "The knowledge cutoff", "The cache TTL"], 1, "A 200 only means the stream opened; truncation shows in the stop reason.", ["ev-message-delta", "ev-message-stop", "sr-max-tokens", "ev-error"]),
+      Q("A document-review app repeats a long static prompt, then a per-customer policy that changes daily, then the question. Cache reads are near zero. Which design reuses the most?", ["One breakpoint after the question", "A breakpoint after the static prompt and another after the policy", "A longer TTL on the one breakpoint", "A smaller model"], 1, "Layer breakpoints by change cadence; a breakpoint after the question makes every prefix unique.", ["cache-control", "prefix-order", "cache-miss", "cache-ttl"]),
+      Q("A tool-using agent keeps calling get_order with a customer name. You have traces. Fix?", ["Force tool_choice", "Improve the tool description and return an actionable error", "Lower effort", "Add a by-name tool"], 1, "Description and error shape drive correct calls and recovery.", ["tool-description", "actionable-error", "trace", "tool-choice"]),
+      Q("A browser extension calls the API with an embedded key; a user extracts it. Correct redesign?", ["Rotate and re-embed", "Server-side proxy holding a workspace-scoped key", "Obfuscate harder", "Use an admin key with limits"], 1, "Keys never leave the server; scope them.", ["server-proxy", "workspace-key", "key-rotation"]),
       Q("Claude Code keeps ignoring a team convention. Where do you record it so every session loads it?", ["In the chat each time", "In the project CLAUDE.md, committed to git", "In a stop_sequence", "In usage"], 1, "CLAUDE.md is loaded each session.", ["claude-md", "cm-scopes"]),
     ],
   },
 ];
 
+export const UNITS = [...BASE, ...EXTRA_UNITS].sort((a, b) => a.n - b.n);
 export const unit = (n) => UNITS.find((u) => u.n === n);

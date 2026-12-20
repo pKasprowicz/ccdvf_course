@@ -38,6 +38,10 @@ export const SOURCES = {
   ccskills: S("Claude Code docs: Skills", C + "skills", "summary"),
   ccmcp: S("Claude Code docs: MCP", C + "mcp", "summary"),
   ccperms: S("Claude Code docs: Permissions", C + "permissions", "summary"),
+  examguide: S("Claude Certified Developer \u2013 Foundations Exam Guide v1.1 (effective 2026-12-07)", "https://anthropic-partners.skilljar.com/claude-certified-developer-foundations-certification", "read"),
+  files: S("Claude docs: Files API", P + "build-with-claude/files", "unread"),
+  workspaces: S("Claude docs: Workspaces", P + "manage-claude/workspaces", "unread"),
+  adminkeys: S("Claude docs: Admin API keys", P + "manage-claude/admin-api-keys", "unread"),
   // Learning-science sources (full references in the method page)
   dunlosky: S("Dunlosky et al. (2013), Psychological Science in the Public Interest 14(1)", "https://doi.org/10.1177/1529100612453266", "unread"),
 };

@@ -1,6 +1,6 @@
 # Claude developer foundations (CCDV-F prerequisites)
 
-A static, evidence-based self-study course: 12 teaching units (106 items) plus an applied-cases unit, a daily Leitner review, tests with per-item reports, and a progress map. Design follows `Designing evidence-based courses: a guide for LLM sessions.md`.
+A static, evidence-based self-study course: 19 teaching units (175 items, aligned to the official CCDV-F exam guide v1.1) plus an applied-cases unit, a daily Leitner review, tests with per-item reports, and a progress map. Design follows `Designing evidence-based courses: a guide for LLM sessions.md`.
 
 ## Run locally
 Needs any static server (ES modules do not load from `file://`):
