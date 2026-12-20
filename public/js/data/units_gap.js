@@ -1,4 +1,4 @@
-// Units 20-27, added to close gaps found by re-auditing the course against the exam blueprint (guide v1.1).
+// Units 20-28, added to close gaps found by re-auditing the course against the exam blueprint (guide v1.1).
 // All scenarios are original. Facts come from docs read on 2026-12-20; each lesson's note says how.
 const Q = (q, o, a, why, uses = []) => ({ q, o, a, why, uses });
 
@@ -148,6 +148,34 @@ export const GAP_UNITS = [
       Q("Two subagents given the instruction 'research the topic' return overlapping results. What was missing?", ["A bigger model", "A delegation brief with objective, output format, tool guidance and boundaries", "Prefill", "A higher temperature"], 1, "Vague delegation duplicates work.", ["delegation-brief", "subagent-context"]),
       Q("A custom read-only lookup tool is called five times in one turn but runs one after another, slowing the agent. What changes this?", ["Mark it with readOnlyHint so it can run in parallel", "Rename it", "Increase max_tokens", "Add destructiveHint"], 0, "Custom tools default to sequential unless marked read-only.", ["parallel-readonly", "tool-annotations"]),
       Q("After a long session the agent starts touching a directory it was told never to modify in its first message. How do you make the rule hold?", ["Repeat it more loudly in the first message", "Put it in CLAUDE.md and enforce it with a hook", "Lower effort", "Start streaming"], 1, "Early instructions may not survive compaction; CLAUDE.md reloads and a hook enforces.", ["compaction-rules", "hooks-deterministic", "claude-md"]),
+    ],
+  },
+  {
+    n: 28, title: "Testing, grading and debugging by symptom", minutes: 30, domain: 4,
+    sources: ["examguide", "developtests", "structtrouble", "paralleluse", "errors"],
+    lesson: `<p><b>Write criteria you can measure.</b> Good success criteria are specific, measurable, achievable and relevant. "Safe outputs" is bad; "under 0.1% of 10,000 trials flagged by the content filter" is good. Most use cases need <b>several criteria at once</b> (task fidelity, consistency, latency, price, tone, privacy, context use), each with its own number. Build evals that mirror the real task distribution, include <b>edge cases</b> (irrelevant input, long input, sarcasm, typos, cases where humans disagree), and favour <b>volume over polish</b>. Keep a <b>held-out set</b> that you do not tune against, and run it once before shipping.</p>
+<p><b>Grade with the cheapest reliable method.</b> Code-based grading (exact match, string match) is fastest and most reliable but lacks nuance. Human grading is the most flexible but slow and expensive. LLM grading is fast and scalable for complex judgments, but test its reliability before you scale (calibration against human labels is in unit 23). A good judge prompt has a <b>detailed rubric</b>, a <b>constrained output</b> (correct/incorrect, or 1 to 5), room to <b>reason</b> before scoring, and ideally <b>a different model</b> from the one that produced the answer.</p>
+<p><b>Debug from the symptom.</b></p>
+<table><tr><th>Symptom</th><th>Likely cause (from the docs)</th><th>Fix</th></tr>
+<tr><td>JSON fails to parse now and then</td><td><code>stop_reason</code> is <code>max_tokens</code> (thinking counts against the limit) or <code>refusal</code></td><td>Parse only on <code>end_turn</code>; raise <code>max_tokens</code></td></tr>
+<tr><td>An enum value "isn't in the schema"</td><td>Capitalisation is not guaranteed</td><td>Compare case-insensitively</td></tr>
+<tr><td>Tool calls stopped running in parallel</td><td>Results sent in separate user messages</td><td>All <code>tool_result</code> blocks in one message, before text</td></tr>
+<tr><td>A 429 that never clears</td><td>Spend cap, not a rate limit (check the error code)</td><td>Limit retries; fix the cap</td></tr>
+<tr><td>Support asks "which request?"</td><td>No ID logged</td><td>Log <code>request-id</code> on every call</td></tr></table>
+<p>Mid-stream errors arrive after a 200 status and are not retried by the SDK. The SDK retries other failures twice by default, following <code>x-should-retry</code> and <code>retry-after</code>.</p>
+<p class="note">Read in full on 2026-12-20: "Define success criteria and build evaluations", "Troubleshooting structured outputs", "Parallel tool use" and "Claude API errors". The "different model" tip is the docs' "generally best practice" comment in their eval code; the 0.1% and F1 figures are the docs' own examples, not recommended targets.</p>`,
+    guess: [
+      Q("Which criterion is measurable?", ["The bot should be helpful", "At least 95% of replies rated 4 or more out of 5 by a rubric on a held-out set", "Replies should feel good", "Safe outputs"], 1, "A number, a scale and a set make it checkable."),
+      Q("Your code parses JSON from every response and sometimes fails. What do you check first?", ["The stop_reason of the failing responses", "The temperature", "The tab width", "The cache TTL"], 0, "A reply cut at max_tokens or refused may not match the schema."),
+    ],
+    sets: [["smart-criteria", "multi-dim-criteria", "held-out", "edge-cases"], ["grade-order", "judge-rubric", "judge-labels", "llm-judge"], ["parse-on-stop", "enum-case", "request-id-log", "retry-signals", "tool-result-batch"]],
+    cases: [
+      Q("After enabling thinking on a model, a pipeline that extracts JSON starts failing intermittently with truncated output and max_tokens at 1,000. What is the right fix?", ["Strip the last brace and retry", "Parse only on end_turn and raise max_tokens to leave room for thinking and the JSON", "Lower the temperature", "Switch off caching"], 1, "Thinking tokens count toward max_tokens; a cut reply has stop_reason max_tokens.", ["parse-on-stop", "output-budget", "sr-max-tokens"]),
+      Q("A classifier schema lists the enum value 'Billing question', but the output sometimes says 'Billing Question' and your equality check fails. What is the documented guidance?", ["Report a bug and wait", "Compare enum values case-insensitively", "Add more examples", "Use temperature 0"], 1, "Capitalisation of enum values is not guaranteed.", ["enum-case", "structured-outputs"]),
+      Q("After a refactor, an agent that used to request three tools at once now calls them one per turn. The refactor sends each tool result as its own user message. What is the fix?", ["Add a longer system prompt only", "Send all tool_result blocks together in one user message, before any text", "Lower max_tokens", "Disable tools"], 1, "Separate result messages teach Claude to avoid parallel calls.", ["tool-result-batch"]),
+      Q("A customer reports an odd answer and support asks for the request. Your logs have only timestamps. What should the integration have done?", ["Stored every prompt forever", "Logged the request-id from each response", "Retried until it worked", "Used a bigger model"], 1, "The request ID identifies the exact request for support.", ["request-id-log"]),
+      Q("An evaluation uses an LLM grader that gives wildly different scores on the same answer. Which change follows the docs' tips?", ["Ask for a long free-form opinion", "Add a detailed rubric, constrain the output to correct/incorrect or 1-5, and let the grader reason first", "Use the same model as the generator and a higher temperature", "Grade only the first answer"], 1, "Rubric, constrained output and reasoning make a grader more reliable.", ["judge-rubric", "llm-judge"]),
+      Q("A team says: 'The assistant should be safe.' Which rewrite makes it a testable criterion?", ["The assistant should be very safe", "Fewer than 0.1% of 10,000 test outputs are flagged by the content filter", "Safety matters to us", "Users should feel safe"], 1, "Specific, measurable, and tied to a test set.", ["smart-criteria", "held-out"]),
     ],
   },
 ];

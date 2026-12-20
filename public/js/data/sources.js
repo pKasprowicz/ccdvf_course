@@ -62,6 +62,8 @@ export const SOURCES = {
   agentloop: S("Claude Code docs: Agent SDK agent loop", C + "agent-sdk/agent-loop", "summary"),
   multiagent: S("Anthropic: How we built our multi-agent research system (Jun 2025)", "https://www.anthropic.com/engineering/multi-agent-research-system", "summary"),
   writingtools: S("Anthropic: Writing tools for agents (Sep 2025)", "https://www.anthropic.com/engineering/writing-tools-for-agents", "summary"),
+  structtrouble: S("Claude docs: Troubleshooting structured outputs", P + "build-with-claude/structured-outputs/troubleshooting", "read"),
+  paralleluse: S("Claude docs: Parallel tool use", P + "agents-and-tools/tool-use/parallel-tool-use", "read"),
   // Learning-science sources (full references in the method page)
   dunlosky: S("Dunlosky et al. (2013), Psychological Science in the Public Interest 14(1) (abstract and metadata only)", "https://doi.org/10.1177/1529100612453266", "summary"),
 };

@@ -91,4 +91,17 @@ export const GAP = [
   I(27, "compaction-rules", "rules must survive compaction", "Early instructions may not survive summarising; put persistent rules in CLAUDE.md (re-injected) or enforce them with a hook", "Write it where it reloads.", ["compaction loses instructions"]),
   I(27, "error-resume", "resume from failure", "Agents are stateful and errors compound: use checkpoints and retries to resume where it failed; tell the agent a tool is failing", "Restart from the save point.", ["checkpoint and retry"]),
   I(27, "end-state-eval", "end-state evaluation", "For agents that change state, judge the final state against the goal rather than checking each turn's path", "Judge the destination.", ["end state eval"]),
+
+  // ---------- Unit 28: testing, grading and debugging by symptom (domain 4) ----------
+  I(28, "smart-criteria", "measurable success criteria", "Criteria must be specific, measurable, achievable and relevant, e.g. F1 of at least 0.85 on a held-out set of 10,000 posts", "No number, no target.", ["success criteria"]),
+  I(28, "multi-dim-criteria", "multidimensional criteria", "Most use cases need several criteria at once: task fidelity, consistency, latency, price, tone, privacy, context use", "One score never tells the whole story.", ["multiple criteria"]),
+  I(28, "held-out", "held-out test set", "Cases kept out of prompt tuning, run once before shipping to catch overfitting to your own examples", "The exam you did not study for.", ["held out set", "held-out eval"]),
+  I(28, "edge-cases", "edge-case coverage", "Include irrelevant or missing input, very long input, sarcasm, typos and cases where humans disagree; volume beats polish", "Test the weird ones.", ["edge cases"]),
+  I(28, "grade-order", "choosing a grading method", "Code-based is fastest and most reliable; human is flexible but slow and costly; LLM-graded is scalable, test its reliability first", "Cheapest reliable grader first.", ["grading methods"]),
+  I(28, "judge-rubric", "writing a judge prompt", "Give a detailed rubric, ask for a constrained output (correct/incorrect or 1-5), let the grader reason, use a different model", "Rubric, scale, reasoning, outsider.", ["grader prompt"]),
+  I(28, "parse-on-stop", "parse only on a clean stop", "Parse structured JSON only when stop_reason is end_turn (strict tool input only on tool_use); max_tokens and refusal may not match", "Check the ending before the content.", ["parse on end_turn"]),
+  I(28, "enum-case", "enum capitalisation", "Structured outputs do not guarantee the capitalisation of enum values: compare case-insensitively and avoid case-only differences", "Same word, different cap.", ["enum case"]),
+  I(28, "request-id-log", "log the request ID", "Every response carries a request-id header (also request_id in error bodies, _request_id in the Python SDK): log it for support", "The tracking number.", ["request_id", "request-id header"]),
+  I(28, "retry-signals", "retry signals", "SDK retries twice by default and follows x-should-retry and retry-after; a spend-cap 429 keeps failing, so limit retries", "Obey the server's hints.", ["x-should-retry", "retry-after"]),
+  I(28, "tool-result-batch", "tool results in one message", "Return all tool_result blocks in one user message, before any text; separate messages teach Claude to stop calling in parallel", "One envelope for all replies.", ["parallel tool results"]),
 ];
