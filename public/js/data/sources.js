@@ -21,7 +21,7 @@ export const SOURCES = {
   streaming: S("Claude docs: Streaming messages", P + "build-with-claude/streaming", "read"),
   tokencount: S("Claude docs: Token counting", P + "build-with-claude/token-counting", "read"),
   pricing: S("Claude docs: Pricing", P + "about-claude/pricing", "read"),
-  bestpractices: S("Claude docs: Prompting best practices", P + "build-with-claude/prompt-engineering/claude-prompting-best-practices", "unread"),
+  bestpractices: S("Claude docs: Prompting best practices", P + "build-with-claude/prompt-engineering/claude-prompting-best-practices", "read"),
   hallucinations: S("Claude docs: Reduce hallucinations", P + "test-and-evaluate/strengthen-guardrails/reduce-hallucinations", "read"),
   developtests: S("Claude docs: Define success criteria and build evaluations", P + "test-and-evaluate/develop-tests", "read"),
   jailbreaks: S("Claude docs: Mitigate jailbreaks and prompt injections", P + "test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks", "read"),

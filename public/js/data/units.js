@@ -109,17 +109,19 @@ const BASE = [
   {
     n: 6, title: "Prompting and structured output", minutes: 25, sources: ["bestpractices", "structured", "definetools", "developtests", "hallucinations"],
     lesson: `<p>Prompting is engineering: write it, measure it, change one thing. Core techniques: <b>be clear and direct</b> (task, audience, format, constraints), use <b>XML tags</b> to separate instructions from documents, give <b>few-shot examples</b> that vary, set a <b>role</b> in the system prompt, and <b>allow “I don't know”</b> to cut hallucinations.</p>
+<p>Two details the docs stress: say what you <i>want</i> and why (“never use ellipses” is weaker than “a text-to-speech engine reads this aloud, so avoid ellipses”), and with long inputs (20k+ tokens) put the <b>documents first and the question last</b>, asking Claude to quote the relevant parts before it answers. Use 3 to 5 relevant, varied examples inside <code>&lt;example&gt;</code> tags. Note that Claude acts when told to act: “can you suggest changes” gets suggestions, “change this function” gets edits.</p>
 <p>When code parses the reply, do not rely on wording: use <b>structured outputs</b> (<code>output_config.format</code> with a JSON schema) or <b>strict tool use</b>. Both replace the old prefill trick.</p>
 <pre><code>&lt;document&gt;...contract text...&lt;/document&gt;
 &lt;instructions&gt;List every termination clause. If none, say "none found".&lt;/instructions&gt;</code></pre>
 <p>Without an <b>eval</b> (test cases plus success criteria) you cannot tell whether a prompt change helped. Build the eval before tuning.</p>
-<p class="note">Status: this unit's technique list comes from the docs index and the author's prior knowledge; the best-practice pages were not re-read for this release. Check them before the exam.</p>`,
+<p class="note">Checked against the Anthropic prompting best-practices page, read in full on 2026-12-20. Model-specific pages (one per model) were not read: advice that names a model was measured on that model, so test it on your own eval.</p>`,
     guess: [
       Q("Your code JSON-parses Claude's reply and sometimes breaks. Best fix?", ["Ask nicely in capitals", "Use structured outputs with a schema", "Lower temperature", "Prefill with '{'"], 1, "Structured outputs make the response follow your schema. Prefill and temperature are unsupported on newer models."),
       Q("How do you stop pasted documents being confused with your instructions?", ["Write them in uppercase", "Wrap them in XML tags", "Put them in max_tokens", "Use stop_reason"], 1, "XML tags separate pieces of the prompt."),
     ],
-    sets: [["few-shot", "role-prompt", "xml-tags", "clear-instructions"], ["structured-outputs", "strict-tool", "eval", "allow-unknown"]],
+    sets: [["few-shot", "role-prompt", "xml-tags", "clear-instructions", "long-context-order", "say-what-to-do"], ["structured-outputs", "strict-tool", "eval", "allow-unknown"]],
     cases: [
+      Q("You send a 60-page contract and a question in one prompt and answers are vague. What layout does the guidance recommend?", ["Question first, document last", "Document first, question last, quoting relevant parts before answering", "Question repeated ten times", "Document split across system and assistant turns"], 1, "Long inputs go at the top; the query at the end improves quality, and quoting grounds the answer.", ["long-context-order", "xml-tags", "allow-unknown"]),
       Q("Outputs vary in format. Cheapest first remedy?", ["Fine-tune a model", "Add two or three varied examples", "Change the model ID", "Raise max_tokens"], 1, "Few-shot examples lock in format and style.", ["few-shot", "structured-outputs"]),
       Q("A prompt tweak 'feels better'. What do you do before shipping?", ["Ship it", "Run it against your eval set", "Add more tags", "Lower effort"], 1, "Measure with an eval.", ["eval"]),
       Q("Claude invents a citation when the document has no answer. Add:", ["A role", "Permission to say it does not know", "A bigger window", "A stop sequence"], 1, "Allowing uncertainty reduces hallucinations.", ["allow-unknown", "hallucination"]),
