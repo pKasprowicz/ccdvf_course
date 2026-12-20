@@ -38,6 +38,7 @@ export const SOURCES = {
   ccskills: S("Claude Code docs: Skills", C + "skills", "summary"),
   ccmcp: S("Claude Code docs: MCP", C + "mcp", "summary"),
   ccperms: S("Claude Code docs: Permissions", C + "permissions", "summary"),
+  agentsdk: S("Claude Code docs: Agent SDK (overview, loop, hooks, permissions, sessions, subagents)", C + "agent-sdk/overview", "summary"),
   examguide: S("Claude Certified Developer \u2013 Foundations Exam Guide v1.1 (effective 2026-12-07)", "https://anthropic-partners.skilljar.com/claude-certified-developer-foundations-certification", "read"),
   files: S("Claude docs: Files API", P + "build-with-claude/files", "read"),
   workspaces: S("Claude docs: Workspaces", P + "manage-claude/workspaces", "read"),

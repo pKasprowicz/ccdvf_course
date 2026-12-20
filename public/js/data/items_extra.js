@@ -41,13 +41,16 @@ export const EXTRA = [
   I(15, "layer-isolation", "integration vs model fault", "First isolate whether the bug is in your integration code or in the model output", "Is it your pipe or their water?", ["layer isolation"]),
 
   // ---------- Unit 16: Agents, harnesses and the Agent SDK (domain 1) ----------
-  I(16, "agent-sdk", "Claude Agent SDK", "Library for building custom agents, harnesses and hooks around Claude", "Lego for agents.", ["agent sdk"]),
+  I(16, "agent-sdk", "Claude Agent SDK", "Python/TypeScript library running Claude Code's agent loop, tools and context handling in your process", "Lego for agents.", ["agent sdk"]),
   I(16, "harness", "agent harness", "The code around the model: the loop, tools, permissions and state", "The model is the engine; the harness is the car.", ["harness"]),
-  I(16, "loop-termination", "loop termination", "An agent must stop on end_turn and on a turn or budget limit, or it can loop forever", "Every loop needs an exit.", ["termination", "loop limit"]),
-  I(16, "hooks-deterministic", "hooks for required actions", "Put must-happen steps in hooks (code), not in prompts the model may ignore", "Prompts ask; hooks enforce.", ["deterministic hooks", "hooks"]),
+  I(16, "loop-termination", "loop termination", "Loop ends when Claude makes no tool call; max_turns and max_budget_usd default to no limit", "Every loop needs an exit.", ["termination", "loop limit"]),
+  I(16, "hooks-deterministic", "hooks for required actions", "Put must-happen steps in hooks (your code, can deny or edit a tool call), not in prompts", "Prompts ask; hooks enforce.", ["deterministic hooks", "hooks"]),
   I(16, "agent-memory", "agent memory", "State kept outside the context window (files, memory tool) so it survives resets", "A notebook that outlives the conversation.", ["memory"]),
   I(16, "runtime-choice", "self-hosted vs managed runtime", "Your own harness gives control; a managed sandboxed runtime gives less to operate", "Build the kitchen or rent one.", ["managed vs self-hosted"]),
   I(16, "architecture-fit", "workflow or agent: fit criteria", "Fixed steps, costly errors and audit needs favour workflows; open-ended paths favour agents", "Rails for risk, freedom for the unknown."),
+  I(16, "sdk-result", "agent result subtypes", "success, error_max_turns, error_max_budget_usd, error_during_execution; also check is_error", "Read the verdict, not just the text.", ["result subtypes", "error_max_turns"]),
+  I(16, "sdk-perm-order", "SDK permission evaluation", "Hooks, then deny rules, then ask rules, then mode, then allow rules, then canUseTool", "Six gates; deny holds even in bypass mode.", ["permission evaluation order"]),
+  I(16, "sdk-sessions", "SDK sessions", "History saved to disk: resume continues a session, fork branches it; files are not rolled back", "Save game for the chat, not the disk.", ["session resume", "fork session"]),
   I(16, "token-budget", "task budget", "An advisory token budget across a whole agentic loop (output_config.task_budget)", "A spending limit for the whole job.", ["token budget", "task_budget", "task budgets"]),
 
   // ---------- Unit 17: Tool design, MCP servers and choosing a mechanism (domain 8) ----------
