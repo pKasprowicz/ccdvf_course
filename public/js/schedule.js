@@ -105,5 +105,8 @@ export function mergeProgress(a, b) {
   }
   const sa = a.streak || { last: 0, count: 0 }, sb = b.streak || { last: 0, count: 0 };
   out.streak = sb.last > sa.last ? sb : sa;
+  // Lab steps: a step ticked on either device stays ticked.
+  out.lab = {};
+  for (const k of new Set([...Object.keys(a.lab || {}), ...Object.keys(b.lab || {})])) if (a.lab?.[k] || b.lab?.[k]) out.lab[k] = true;
   return out;
 }

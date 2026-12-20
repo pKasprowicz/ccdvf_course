@@ -100,6 +100,11 @@ t("merge: the more recently reviewed copy of an item wins", () => {
   const m = S.mergeProgress(a, b);
   assert.equal(m.items.x.box, 2); assert.equal(m.items.y.box, 1); assert.equal(m.units[1].done, true); assert.equal(m.units[1].best, 10); assert.equal(m.streak.count, 4);
 });
+t("merge: lab ticks from either copy survive", () => {
+  const m = S.mergeProgress({ items: {}, units: {}, tests: {}, lab: { setup: true } }, { items: {}, units: {}, tests: {}, lab: { tools: true, guard: false } });
+  assert.deepEqual(m.lab, { setup: true, tools: true });
+  assert.deepEqual(S.mergeProgress({}, {}).lab, {});
+});
 t("enrolment never resets an existing item; missed items join due today", () => {
   const items = {}; S.enrol(items, "a", at(2026, 12, 1)); items.a.box = 4;
   assert.equal(S.enrol(items, "a", at(2026, 12, 2)), false); assert.equal(items.a.box, 4);

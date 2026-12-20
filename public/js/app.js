@@ -20,7 +20,7 @@ for (const u of UNITS) for (const s of u.sets) for (const id of s) (setsOf[id] |
 
 /* ---------- storage ---------- */
 const KEY = "ccdvf.v1";
-const blank = () => ({ items: {}, units: {}, tests: {}, streak: { last: 0, count: 0 } });
+const blank = () => ({ items: {}, units: {}, tests: {}, streak: { last: 0, count: 0 }, lab: {} });
 let state = (() => { try { return { ...blank(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return blank(); } })();
 const save = () => localStorage.setItem(KEY, JSON.stringify(state));
 const U = (n) => (state.units[n] ||= {}); // write access
