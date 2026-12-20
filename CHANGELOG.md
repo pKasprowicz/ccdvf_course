@@ -6,6 +6,11 @@ All notable changes to this course. Versions follow [Semantic Versioning 2.0.0](
 
 See `TODO.md` for planned work.
 
+## [1.2.1] - 2026-12-20
+
+### Fixed
+- Using the hint on a typed question made every later correct answer to that question count as a miss, so it kept returning. The hint flag was stored on the question and never cleared. It now applies only to the attempt on which the hint was used, and the retry starts clean.
+
 ## [1.2.0] - 2026-12-20
 
 ### Added

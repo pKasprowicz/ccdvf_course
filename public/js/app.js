@@ -148,6 +148,7 @@ function runSession(cfg) {
     if (!alive() || finished) return;
     if (!queue.length) { if (cfg.gen) queue.push(cfg.gen(res)); else return finish(); }
     const q = queue.shift(), m = q.build();
+    q.hinted = false; // a hint spoils only the attempt it was used on; the retry starts clean
     const left = queue.length + 1;
     app.innerHTML = `<div class="hud"><b>${esc(cfg.title)}</b><span>${cfg.gen ? `answered ${res.answered} \u00b7 right first time ${res.correct}` : `${left} to go \u00b7 right first time ${res.correct}/${res.answered}`}</span>${endAt ? `<span id="clock" class="clock"></span>` : ""}<button class="btn small ghost" id="stop">${cfg.gen ? "Finish" : "Quit"}</button></div>
       ${cfg.strip ? `<div class="strip" id="strip">${cfg.strip(res)}</div>` : ""}
