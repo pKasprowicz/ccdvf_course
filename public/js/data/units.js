@@ -1,6 +1,7 @@
 // Units: lesson text, guess-first questions, confusable sets, and scenario ("use them") questions.
 // Scenario questions declare `uses` (item ids). tools/check.mjs fails the build if a unit uses an item taught later.
 import { EXTRA_UNITS } from "./units_extra.js";
+import { GAP_UNITS } from "./units_gap.js";
 const Q = (q, o, a, why, uses = []) => ({ q, o, a, why, uses });
 
 const BASE = [
@@ -238,7 +239,7 @@ const BASE = [
     ],
   },
   {
-    n: 20, title: "Real cases: put it all together", minutes: 30, sources: ["messages", "stop", "errors", "toolworks", "caching"], application: true,
+    n: 25, title: "Real cases: put it all together", minutes: 30, sources: ["messages", "stop", "errors", "toolworks", "caching"], application: true,
     lesson: `<p>No new items. Each case is a short realistic situation like the ones in the exam: read the evidence, name the cause, choose the fix. Spend a minute <i>predicting the cause before you read the options</i>: that is retrieval, and it is why this unit works.</p>`,
     guess: [],
     sets: [],
@@ -259,5 +260,5 @@ const BASE = [
   },
 ];
 
-export const UNITS = [...BASE, ...EXTRA_UNITS].sort((a, b) => a.n - b.n);
+export const UNITS = [...BASE, ...EXTRA_UNITS, ...GAP_UNITS].sort((a, b) => a.n - b.n);
 export const unit = (n) => UNITS.find((u) => u.n === n);

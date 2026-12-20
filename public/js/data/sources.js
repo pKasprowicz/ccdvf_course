@@ -47,6 +47,18 @@ export const SOURCES = {
   files: S("Claude docs: Files API", P + "build-with-claude/files", "read"),
   workspaces: S("Claude docs: Workspaces", P + "manage-claude/workspaces", "read"),
   adminkeys: S("Claude docs: Admin API keys", P + "manage-claude/admin-api-keys", "read"),
+  citations: S("Claude docs: Citations", P + "build-with-claude/citations", "read"),
+  contextedit: S("Claude docs: Context editing", P + "build-with-claude/context-editing", "read"),
+  embeddings: S("Claude docs: Embeddings", P + "build-with-claude/embeddings", "read"),
+  apioverview: S("Claude docs: API overview (Claude API and cloud platforms)", P + "api/overview", "read"),
+  modelids: S("Claude docs: Model IDs and versioning", P + "about-claude/models/model-ids-and-versions", "read"),
+  bedrock: S("Claude docs: Claude in Amazon Bedrock (bedrock-mantle)", P + "build-with-claude/claude-in-amazon-bedrock", "read"),
+  ccoverview: S("Claude Code docs: Overview (surfaces)", C + "overview", "summary"),
+  cccommands: S("Claude Code docs: Commands", C + "commands", "summary"),
+  ccworkflows: S("Claude Code docs: Common workflows", C + "common-workflows", "summary"),
+  sdksubagents: S("Claude Code docs: Agent SDK subagents", C + "agent-sdk/subagents", "summary"),
+  sdktools: S("Claude Code docs: Agent SDK custom tools", C + "agent-sdk/custom-tools", "summary"),
+  sdkhooks: S("Claude Code docs: Agent SDK hooks", C + "agent-sdk/hooks", "summary"),
   // Learning-science sources (full references in the method page)
   dunlosky: S("Dunlosky et al. (2013), Psychological Science in the Public Interest 14(1) (abstract and metadata only)", "https://doi.org/10.1177/1529100612453266", "summary"),
 };

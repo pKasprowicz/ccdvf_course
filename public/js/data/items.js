@@ -3,6 +3,7 @@
 const I = (unit, id, term, def, aid, alts) => ({ unit, id, term, def, aid, alts });
 
 import { EXTRA } from "./items_extra.js";
+import { GAP } from "./items_gap.js";
 
 const CORE = [
   // ---------- Unit 1: How LLM APIs behave ----------
@@ -138,5 +139,5 @@ const CORE = [
   I(12, "no-secrets", "no secrets in prompts", "Never put credentials in a system prompt: prompts can leak", "Whatever is in the prompt can come out.", ["prompt leak", "no secrets"]),
 ];
 
-export const ITEMS = [...CORE, ...EXTRA];
+export const ITEMS = [...CORE, ...EXTRA, ...GAP];
 export const byId = Object.fromEntries(ITEMS.map((i) => [i.id, i]));

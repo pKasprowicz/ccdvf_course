@@ -1,0 +1,68 @@
+// Items for units 20-24, added to close the gaps found when re-auditing against the exam blueprint.
+// Facts come from docs read on 2026-12-20 (see the unit notes and the sources list).
+const I = (unit, id, term, def, aid, alts = []) => ({ unit, id, term, def, aid, alts });
+
+export const GAP = [
+  // ---------- Unit 20: grounding, retrieval, context hygiene (domain 6) ----------
+  I(20, "cite-feature", "citations feature", "Set citations.enabled on document blocks; replies carry cited_text plus page, character or block locations", "A receipt for every claim.", ["citations", "citation"]),
+  I(20, "cite-limits", "citation limits", "Citations cannot mix with uncited documents, cannot cite images, and give a 400 together with structured outputs", "Great receipts, strict mould: pick one.", ["citations and structured outputs"]),
+  I(20, "cite-chunk", "custom content document", "Document source type content: each block you give is one citable chunk, for example one RAG chunk per block", "You cut the cake; Claude cites slices.", ["custom content", "content document"]),
+  I(20, "cite-prompt-only", "JSON-only prompt drops citations", "Asking for JSON only can leave few citations; ask for one 'field: value' line per field and parse it in code", "Lines carry receipts; bare JSON loses them.", ["extraction with citations"]),
+  I(20, "embeddings", "embeddings", "Vectors for semantic search; Anthropic offers no embedding model (the docs point to Voyage AI)", "Meaning as coordinates.", ["embedding", "vector embeddings"]),
+  I(20, "embed-input-type", "query vs document input type", "Embed the corpus with input_type document and the user question with input_type query so the vectors match", "Label the haystack and the needle.", ["input_type", "input type"]),
+  I(20, "reranker", "reranker", "A second pass that reorders retrieved passages by relevance to the query before Claude sees them", "A bouncer for the shortlist.", ["rerank", "reranking"]),
+  I(20, "context-chunk-embed", "contextualized chunk embeddings", "Chunk vectors that capture whole-document context, so you need not hand-add metadata to each chunk", "Each page remembers its book.", ["voyage-context", "contextualized embeddings"]),
+  I(20, "tool-clear", "tool result clearing", "Beta edit clear_tool_uses_20250919: past a trigger (default 100k input tokens) it drops old results, keeping the last 3", "Bin the old receipts, keep the latest.", ["clear_tool_uses", "context editing", "tool use clearing"]),
+  I(20, "clear-at-least", "clear_at_least", "Minimum tokens a clearing must free; skips edits too small to justify breaking the prompt cache", "No tidying that costs more than it saves.", ["clear at least"]),
+  I(20, "prompt-loop", "prompt revision loop", "Fix the failing eval cases, rerun the whole set, and keep each fixed case as a regression test", "Fix one, test all.", ["prompt revision", "revision loop"]),
+
+  // ---------- Unit 21: platforms, model IDs, versions (domain 2) ----------
+  I(21, "platform-variance", "feature availability by platform", "Not every feature exists on every platform; read the Availability section of a feature's page before relying on it", "Same name, different menu.", ["platform differences", "feature availability"]),
+  I(21, "operator-types", "Anthropic- vs partner-operated", "Claude Platform on AWS, Google (Anthropic managed), Foundry: Anthropic-run; Bedrock and Google (Google managed): partner-run", "Who runs the kitchen?", ["operated platforms"]),
+  I(21, "bedrock-mantle", "bedrock-mantle vs bedrock-runtime", "mantle serves the Messages API shape at /anthropic/v1/messages; runtime uses InvokeModel and Converse", "Same cloud, two doors.", ["bedrock mantle", "bedrock runtime"]),
+  I(21, "bedrock-id", "Bedrock model ID forms", "mantle: anthropic.claude-haiku-5-5; runtime: add an inference-profile prefix such as global. or us.", "A prefix is the ticket on runtime.", ["bedrock model id"]),
+  I(21, "bedrock-missing", "missing on bedrock-mantle", "No Files API, URL sources, server-side tools, Skills, MCP connector or Message Batches on bedrock-mantle", "Check the menu before you order.", ["bedrock gaps"]),
+  I(21, "bedrock-auth", "Bedrock authentication", "Prefer a Bedrock service role or assumed IAM role with temporary credentials; bearer tokens are the least preferred", "Borrowed keys beat copied keys.", ["bedrock credentials"]),
+  I(21, "request-limits", "request size limits", "128 MB on the Claude API; Bedrock 20 MB; Google (Google managed) 30 MB; other Anthropic-run clouds 32 MB", "Know the door width.", ["413", "request_too_large"]),
+  I(21, "dateless-id", "dateless model ID", "From the 4.6 generation, IDs like claude-sonnet-4-6 are fixed snapshots, not aliases; updates ship as new IDs", "A dateless ID is still a pin.", ["dateless id", "model id format"]),
+  I(21, "infra-drift", "serving-infrastructure drift", "Weights are fixed per ID, but routers, classifiers and sampling logic can change and shift behaviour slightly", "Same engine, new road.", ["infrastructure drift"]),
+  I(21, "prompt-versioning", "prompt versioning", "Keep prompts in version control beside the model ID and eval results; change prompt and model in separate, evaluated steps", "One change per experiment.", ["version prompts"]),
+  I(21, "regional-premium", "regional endpoint premium", "Bedrock regional endpoints cost 10% more than global ones; choose regional for data residency", "Pay extra to stay home.", ["regional endpoint"]),
+
+  // ---------- Unit 22: Claude Code sessions, commands, extensions (domain 3) ----------
+  I(22, "cc-surfaces", "Claude Code surfaces", "Terminal CLI, VS Code, JetBrains, Desktop app and Web (also iOS and Android): one engine, shared CLAUDE.md, settings, MCP", "One brain, many windows.", ["surfaces"]),
+  I(22, "cc-clear", "/clear", "Starts a new conversation with empty context (aliases /reset, /new); a name labels the old one in /resume", "Wipe the desk.", ["clear"]),
+  I(22, "cc-compact", "/compact", "Summarises the conversation so far to free context while continuing it; /context shows what fills the window", "Shrink the desk, keep the work.", ["compact", "/context"]),
+  I(22, "cc-resume", "--continue and --resume", "claude --continue resumes the latest session in this directory; claude --resume picks from a list; /resume works inside", "Pick up where you left.", ["--continue", "--resume", "continue", "resume"]),
+  I(22, "cc-rewind", "/rewind", "Rewinds the conversation and/or code to an earlier point (aliases /checkpoint, /undo)", "Time machine for a session.", ["rewind", "checkpoint"]),
+  I(22, "cc-branch-fork", "/branch and /fork", "/branch branches the current conversation (return via /resume); /fork copies it into a new background session", "Two roads from one fork.", ["branch", "fork"]),
+  I(22, "cc-init-memory", "/init and /memory", "/init creates a CLAUDE.md guide; /memory edits CLAUDE.md files and auto memory", "Write the handbook, edit the notes.", ["init", "memory"]),
+  I(22, "cc-md-concat", "CLAUDE.md concatenation", "Managed, user, project and local files are all loaded and concatenated, not overridden; CLAUDE.local.md comes last", "Everything stacks; nothing replaces.", ["claude.md load order"]),
+  I(22, "cc-skill-dir", "skill directory", "A skill is a directory with SKILL.md (YAML frontmatter plus markdown): ~/.claude/skills personal, .claude/skills project", "A folder with a recipe card.", ["skill.md", "SKILL.md"]),
+  I(22, "cc-skill-vs-hook", "skill vs hook guarantee", "Skill guidance may be ignored; a rule that must always hold belongs in a hook, not a skill", "Advice versus a locked door."),
+  I(22, "cc-agent-file", "subagent file", "A markdown file in .claude/agents/ with name and description frontmatter; tools and model are optional", "A job description on paper.", ["agents directory", ".claude/agents"]),
+
+  // ---------- Unit 23: metrics, judge calibration, cost arithmetic (domains 4 and 5) ----------
+  I(23, "precision", "precision", "Of the cases flagged positive, the share that truly were positive; it falls when the system flags too much", "Of my alarms, how many were real?"),
+  I(23, "recall", "recall", "Of all truly positive cases, the share the system found; it falls when the system misses cases", "Of the real fires, how many did I catch?"),
+  I(23, "metric-fit", "metric chosen by error cost", "Accuracy hides which mistakes happen; pick precision or recall by whether a false alarm or a miss costs more", "Count the mistake that hurts.", ["accuracy trap"]),
+  I(23, "behavioral-check", "behavioural check", "A pass/fail test of something observable (tool called, schema valid, refusal given), not similarity to a reference", "Did it do the thing?", ["behavioral check"]),
+  I(23, "judge-labels", "human-labelled calibration set", "Score a sample with humans and with the LLM judge; trust the judge only where their labels agree", "Check the referee against the rulebook.", ["judge calibration"]),
+  I(23, "case-compare", "per-case regression comparison", "Run the same golden set on the old and new model ID and compare case by case, not only the average", "Averages hide the swap.", ["per case comparison"]),
+  I(23, "cache-break-even", "cache break-even", "A 5-minute write costs 1.25x input and a read 0.1x, so a single reuse already beats not caching", "One reuse pays for the write.", ["break even"]),
+  I(23, "cost-bucket", "dominant cost driver", "Split spend into uncached input, cache writes, cache reads and output; fix the biggest bucket first", "Find the leak before the patch.", ["cost driver"]),
+  I(23, "batch-fit", "batch fit", "Batch halves the price of work that can wait up to 24 hours; it cannot speed up interactive requests", "Cheap, not fast."),
+  I(23, "output-budget", "output budget sizing", "max_tokens caps thinking and answer together: size it to the longest valid answer plus thinking, not the model maximum", "Room for thought and speech.", ["max_tokens sizing"]),
+
+  // ---------- Unit 24: Agent SDK definitions, tools, hooks (domain 1) ----------
+  I(24, "sdk-agents-option", "agents option", "query() options take agents={name: AgentDefinition}; programmatic definitions override filesystem ones of the same name", "Name tags for your crew.", ["agents parameter"]),
+  I(24, "agentdef-fields", "AgentDefinition fields", "description and prompt are required; tools, model, maxTurns, skills and mcpServers are optional (no tools = inherit all)", "Two required lines on the form.", ["agentdefinition"]),
+  I(24, "agent-description", "description routes delegation", "Claude picks a subagent from its description, so say when to use it; you can also name the agent in the prompt", "The label on the door.", ["subagent description"]),
+  I(24, "subagent-context", "subagent context", "A subagent sees its own prompt and the Agent tool's prompt string, not the parent's history: pass paths and decisions", "It starts with a blank memory."),
+  I(24, "subagent-depth", "subagent depth", "Subagents can spawn subagents; CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH caps nesting (default 3); 1 stops it", "Dolls inside dolls, with a limit.", ["spawn depth"]),
+  I(24, "agent-tool", "the Agent tool", "Subagents launch through the Agent tool, shown as Task in older versions and in system:init; match both names", "Two names, one switch.", ["task tool"]),
+  I(24, "sdk-custom-tool", "SDK custom tool", "@tool (Python) or tool() (TypeScript) plus create_sdk_mcp_server; the model sees it as mcp__server__tool", "An in-process MCP server.", ["create_sdk_mcp_server"]),
+  I(24, "tool-annotations", "tool annotations", "readOnlyHint, destructiveHint, idempotentHint, openWorldHint; defaults are false, true, false, true", "Warning labels on the tool.", ["annotations"]),
+  I(24, "sdk-hook-deny", "hook deny result", "A PreToolUse hook returns hookSpecificOutput with permissionDecision 'deny' and a reason; deny beats defer, ask, allow", "The veto stamp.", ["permissionDecision"]),
+  I(24, "hook-on-failure", "hook onFailure block", "With onFailure 'block' a crashed hook callback blocks the action instead of letting it run", "If the guard faints, the gate stays shut.", ["onfailure"]),
+];
