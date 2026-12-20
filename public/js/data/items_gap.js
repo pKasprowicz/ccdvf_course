@@ -87,7 +87,6 @@ export const GAP = [
   I(28, "parse-on-stop", "parse only on a clean stop", "Parse structured JSON only when stop_reason is end_turn (strict tool input only on tool_use); max_tokens and refusal may not match", "Check the ending before the content.", ["parse on end_turn"]),
   I(28, "enum-case", "enum capitalisation", "Structured outputs do not guarantee the capitalisation of enum values: compare case-insensitively and avoid case-only differences", "Same word, different cap.", ["enum case"]),
   I(28, "request-id-log", "log the request ID", "Every response carries a request-id header (also request_id in error bodies, _request_id in the Python SDK): log it for support", "The tracking number.", ["request_id", "request-id header"]),
-  I(28, "retry-signals", "retry signals", "SDK retries twice by default and follows x-should-retry and retry-after; a spend-cap 429 keeps failing, so limit retries", "Obey the server's hints.", ["x-should-retry", "retry-after"]),
 
   // ---------- Unit 29: prompting for long work, and effort and cost levers (domains 6 and 5) ----------
   I(29, "give-reason", "give the reason", "Explain why an instruction matters; context and motivation help Claude act on your goal, not just the letter", "Say why, not only what.", ["motivation in prompts", "explain why"]),

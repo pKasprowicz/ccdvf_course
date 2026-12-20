@@ -44,7 +44,7 @@ const CORE = [
   I(4, "err-429", "429 rate_limit_error", "A rate limit (or spend cap) was hit; honour retry-after and back off", "429 = too many requests, slow down.", ["429", "rate_limit_error"]),
   I(4, "err-529", "529 overloaded_error", "The API is temporarily overloaded across all users; retry with backoff", "529 = the whole restaurant is full.", ["529", "overloaded_error"]),
   I(4, "err-500", "500 api_error", "Unexpected internal error; do not retry if x-should-retry is false; quote the request ID", "500 = their fault.", ["500", "api_error"]),
-  I(4, "retries", "SDK retries", "The SDK retries failed calls twice by default, waiting per retry-after or 0.5 to 8 s backoff", "Two more tries, polite waiting.", ["retries", "max_retries", "sdk retry"]),
+  I(4, "retries", "SDK retries", "SDK retries twice by default, per x-should-retry and retry-after else 0.5-8 s backoff; a spend-cap 429 never clears", "Two more tries, polite waiting.", ["retries", "max_retries", "sdk retry", "x-should-retry", "retry-after", "retry signals"]),
   I(4, "request-id", "request-id", "Unique ID on every response (header and error body); give it to support", "The ticket number for the call.", ["request id", "request_id"]),
   I(4, "long-requests", "streaming for long requests", "Use streaming or the Batch API for long requests; a plain call risks idle-connection drops", "Long calls need a live pipe, not a silent wait.", ["streaming", "stream long requests"]),
 
