@@ -26,19 +26,19 @@ The Blueprint page lists these; the check counts scenario questions per exam-gui
 
 - [x] Artifact-based scenarios added in 1.1.0: 17 questions show a trace, config file, request body, error log, usage table or code excerpt (the `art` field). Add more: the exam guide describes this style as its core, and 17 of 139 scenario questions is still a small share. Missing kinds: a longer multi-turn trace (20+ lines), a `.mcp.json`, a hook configuration, a prompt with a regression table, an Agent SDK loop with a result message.
 - [x] Mock exam added in 1.2.0: 70 questions, 120 minutes, weighted by domain, with a per-domain report. Improve it:
-  - Questions are mapped to a domain by the skills their items belong to, falling back to the unit's domain. 61 of 195 have no `uses` and use the fallback; review the mapping.
+  - Questions are mapped to a domain by the skills their items belong to, falling back to the unit's domain. 61 of the original 195 have no `uses` and use the fallback; review the mapping.
   - Show the mock history on the Progress page and include it in progress export (it is stored separately under `ccdvf.mock.v1`).
   - The real exam has 10 unscored items among the 70; the mock scores all 70.
 - [ ] Show per-domain accuracy on the Progress page so a learner can see which exam domain is weakest, not only which unit.
 
 ## 3a. Scenario coverage for review
 
-- [ ] 55 of the 253 items have no scenario question, so at box 3 and above they get look-alike or recognition questions only. Write a scenario for each, or accept it for pure-definition items. List them in the browser console from `ITEMS` against the `uses` lists in the unit files.
+- [x] Every item has at least one scenario question as of 1.3.1 (55 added). These are short, text-only and unit-level, so they test recognition in a situation, not the longer artifact style; the second-reader review of distractors in section 1 should cover them too.
 - [ ] A multiple-choice answer is easier to guess than the typed answer it replaced (25% by chance). Consider promoting an item past box 3 only after two correct answers in different forms.
 
 ## 3b. Mock-only question set
 
-- [ ] **Write a separate pool of mock-only questions and stop drawing the mock from unit practice questions.** Today the mock's 195-question pool is the same set learners meet in unit practice, so mock scores overstate readiness (the page says so, but the bias remains). Need at least 140 new scenario questions (2x the 70 per attempt), split by the exam weights: about 24 for domain 1, 28 for 2, 11 for 3, 14 for 4, 17 for 5, 21 for 6, 11 for 7 and 14 for 8. Most should be artifact-based (trace, config, log, usage table), original, with plausible distractors of similar length (the check enforces the length balance). Done when the mock draws only from this pool and `tools/test-mock.mjs` asserts at least twice the quota per domain.
+- [ ] **Write a separate pool of mock-only questions and stop drawing the mock from unit practice questions.** Today the mock's 250-question pool is the same set learners meet in unit practice, so mock scores overstate readiness (the page says so, but the bias remains). Need at least 140 new scenario questions (2x the 70 per attempt), split by the exam weights: about 24 for domain 1, 28 for 2, 11 for 3, 14 for 4, 17 for 5, 21 for 6, 11 for 7 and 14 for 8. Most should be artifact-based (trace, config, log, usage table), original, with plausible distractors of similar length (the check enforces the length balance). Done when the mock draws only from this pool and `tools/test-mock.mjs` asserts at least twice the quota per domain.
 
 ## 4. Verification debt
 

@@ -6,6 +6,11 @@ All notable changes to this course. Versions follow [Semantic Versioning 2.0.0](
 
 See `TODO.md` for planned work.
 
+## [1.3.1] - 2026-12-20
+
+### Added
+- 55 original scenario questions, one or more for every item that had none, so every one of the 253 items now has a scenario question for review at box 3 and above. The question pool is 250 (the mock draws from it); the answer-length tell stays at 31%.
+
 ## [1.3.0] - 2026-12-20
 
 ### Changed
