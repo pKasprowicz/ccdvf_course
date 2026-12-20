@@ -78,4 +78,17 @@ export const GAP = [
   I(26, "leak-monitor-first", "prompt leak: monitor first", "Try output screening and post-processing (regex, keywords) before leak-proofing prompts; no method is foolproof", "Catch it on the way out.", ["prompt leak"]),
   I(26, "leak-minimise", "keep secrets out of the prompt", "Leave out proprietary detail Claude does not need; extra content weakens no-leak instructions and leak-proofing can hurt the task", "What is not there cannot leak.", ["avoid proprietary details"]),
   I(26, "red-team-agent", "red-team your agent", "Before deploying, feed it documents, emails and tool outputs with planted injections and check the defences catch them", "Attack it before others do.", ["red teaming"]),
+
+  // ---------- Unit 27: agent design and diagnosis (domain 1) ----------
+  I(27, "aci-effort", "agent-computer interface (ACI)", "Treat tool docs and tests as an interface for the model: invest in them as much as in a human UI", "Design the cockpit for the pilot.", ["ACI", "agent computer interface"]),
+  I(27, "poka-yoke", "poka-yoke your tools", "Change arguments so mistakes are hard to make, e.g. requiring absolute file paths after relative ones caused errors", "Make the wrong plug not fit.", ["poka yoke", "mistake-proof tools"]),
+  I(27, "tool-consolidate", "few thoughtful tools", "Build a few tools for high-impact workflows, not thin wrappers of every endpoint; consolidate multi-step work", "Fewer, sharper tools.", ["consolidate tools", "tool consolidation"]),
+  I(27, "tool-response", "high-signal tool responses", "Return meaningful fields (name, not uuid), offer concise vs detailed, paginate, and give actionable errors", "Answer the question, not the database.", ["response_format", "concise response"]),
+  I(27, "delegation-brief", "delegation brief", "Each subagent needs an objective, output format, tool and source guidance and clear boundaries, or work is duplicated", "A job ticket, not a hint.", ["subagent brief"]),
+  I(27, "effort-scaling", "scale effort in the prompt", "Embed rules in the orchestrator prompt that match subagent count and tool calls to query complexity", "Do not send fifty for a lookup.", ["scaling rules"]),
+  I(27, "multi-agent-cost", "multi-agent cost and fit", "Anthropic's research system used about 15x chat tokens; poor fit for shared context, many dependencies, most coding", "Parallel breadth is bought with tokens.", ["multi-agent tradeoff"]),
+  I(27, "parallel-readonly", "parallel tool execution", "Read-only tools run concurrently, state-changing ones in sequence; custom tools default sequential unless readOnlyHint is set", "Readers share, writers queue.", ["readOnlyHint parallel"]),
+  I(27, "compaction-rules", "rules must survive compaction", "Early instructions may not survive summarising; put persistent rules in CLAUDE.md (re-injected) or enforce them with a hook", "Write it where it reloads.", ["compaction loses instructions"]),
+  I(27, "error-resume", "resume from failure", "Agents are stateful and errors compound: use checkpoints and retries to resume where it failed; tell the agent a tool is failing", "Restart from the save point.", ["checkpoint and retry"]),
+  I(27, "end-state-eval", "end-state evaluation", "For agents that change state, judge the final state against the goal rather than checking each turn's path", "Judge the destination.", ["end state eval"]),
 ];
