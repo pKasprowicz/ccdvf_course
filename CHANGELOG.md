@@ -6,6 +6,11 @@ All notable changes to this course. Versions follow [Semantic Versioning 2.0.0](
 
 See `TODO.md` for planned work.
 
+## [1.5.1] - 2026-12-20
+
+### Fixed
+- Reading a corrupt compressed code crashed Node with an unhandled stream error (found by CI in 1.5.0, which therefore did not deploy). Browsers already reported it as an unreadable link. The error is now caught the same way everywhere.
+
 ## [1.5.0] - 2026-12-20
 
 ### Added

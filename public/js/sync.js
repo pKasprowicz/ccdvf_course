@@ -13,7 +13,9 @@ const b64u = (bytes) => { let s = ""; for (const b of bytes) s += String.fromCha
 const unb64u = (t) => { const s = atob(t.replace(/-/g, "+").replace(/_/g, "/")); const out = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; };
 
 async function pipe(bytes, stream) {
-  const w = stream.writable.getWriter(); w.write(bytes); w.close();
+  const w = stream.writable.getWriter();
+  // On bad input the write and close promises reject as well; the read below reports that error, so these must not go unhandled.
+  w.write(bytes).catch(() => {}); w.close().catch(() => {});
   return new Uint8Array(await new Response(stream.readable).arrayBuffer());
 }
 export const canCompress = () => typeof CompressionStream === "function" && typeof DecompressionStream === "function";
